@@ -1,0 +1,181 @@
+{
+  "entities": {
+    "UserLearningProfile": {
+      "title": "UserLearningProfile",
+      "description": "Stores a learner's daily goal, study streak, completed lessons, and recent 7-day study activity.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "dailyGoal": {
+          "type": "integer",
+          "enum": [5, 10, 20],
+          "description": "Target words to study per day."
+        },
+        "currentStreak": {
+          "type": "integer",
+          "description": "Consecutive study days count."
+        },
+        "lastStudyEpochDay": {
+          "type": "integer",
+          "description": "Epoch day of the most recent study activity."
+        },
+        "todayWordsCount": {
+          "type": "integer",
+          "description": "Words studied during todayEpochDay."
+        },
+        "todayEpochDay": {
+          "type": "integer",
+          "description": "Epoch day corresponding to todayWordsCount."
+        },
+        "completedLessonIds": {
+          "type": "array",
+          "description": "List of completed bundled lesson IDs."
+        },
+        "studyHistory": {
+          "type": "object",
+          "description": "Map of ISO date strings (YYYY-MM-DD) to number of words studied."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on every write."
+        }
+      },
+      "required": [
+        "userId",
+        "dailyGoal",
+        "currentStreak",
+        "lastStudyEpochDay",
+        "todayWordsCount",
+        "todayEpochDay",
+        "completedLessonIds",
+        "studyHistory",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WordProgress": {
+      "title": "WordProgress",
+      "description": "Per-word mastery status, bookmark state, review counter, and optional personal memory note.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "wordId": {
+          "type": "string",
+          "description": "Identifier of the curriculum vocabulary entry."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["NEW", "LEARNING", "MASTERED"],
+          "description": "Current mastery status for spaced review."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether the learner saved this word to their Wordbook."
+        },
+        "personalNote": {
+          "type": "string",
+          "description": "Optional personal mnemonic or usage note (up to 160 characters)."
+        },
+        "reviewCount": {
+          "type": "integer",
+          "description": "Number of times the learner reviewed this word."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on update."
+        }
+      },
+      "required": [
+        "userId",
+        "wordId",
+        "status",
+        "bookmarked",
+        "reviewCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomWord": {
+      "title": "CustomWord",
+      "description": "A user-authored English word or phrase saved in their personal Wordbook.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "term": {
+          "type": "string",
+          "description": "The English word or phrase (1-60 chars)."
+        },
+        "meaning": {
+          "type": "string",
+          "description": "Plain-English definition or reminder (1-200 chars)."
+        },
+        "exampleSentence": {
+          "type": "string",
+          "description": "Optional example sentence (up to 240 chars)."
+        },
+        "bookmarked": {
+          "type": "boolean",
+          "description": "Whether highlighted in Saved filter."
+        },
+        "mastered": {
+          "type": "boolean",
+          "description": "Whether marked as mastered by the learner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set via FieldValue.serverTimestamp() on update."
+        }
+      },
+      "required": [
+        "userId",
+        "term",
+        "meaning",
+        "bookmarked",
+        "mastered",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserLearningProfile" },
+      "description": "Per-user learning profile, daily goal, streak, completed lessons, and study history."
+    },
+    "/users/{userId}/wordProgress/{wordId}": {
+      "schema": { "$ref": "#/entities/WordProgress" },
+      "description": "Per-user mastery state, bookmark flag, and personal notes for curriculum words."
+    },
+    "/users/{userId}/customWords/{customWordId}": {
+      "schema": { "$ref": "#/entities/CustomWord" },
+      "description": "User-authored custom English words and phrases in their personal Wordbook."
+    }
+  }
+}

@@ -1,0 +1,144 @@
+<resources>
+    <string name="app_name">Wellspoken</string>
+
+    <!-- Navigation -->
+    <string name="nav_library">Library</string>
+    <string name="nav_levels">Levels</string>
+    <string name="nav_wordbook">Wordbook</string>
+    <string name="nav_dashboard">Dashboard</string>
+
+    <!-- Library Screen -->
+    <string name="library_subtitle">10 Graded Levels · 100 Halal Stories</string>
+    <string name="library_read_now">Read Story Now</string>
+    <string name="library_choose_level">Browse by Level (1–10)</string>
+    <string name="library_view_map">Full 10-Level Map</string>
+    <string name="metric_books_read">Books Read</string>
+    <string name="metric_words_unlocked">Words Unlocked</string>
+    <string name="metric_levels_done">Levels Done</string>
+    <string name="cd_hero_banner">Sunlit open storybook library hero artwork</string>
+    <string name="cd_streak_icon">Reading streak icon</string>
+    <string name="cd_book_completed">Story completed</string>
+
+    <!-- 10-Level Journey Screen -->
+    <string name="levels_title">10-Level Journey</string>
+    <string name="levels_subtitle">Progress from 250 starter headwords to 2,600 mastery words through 100 noble stories.</string>
+    <string name="cd_levels_banner">Graded storybook reading ladder banner</string>
+    <string name="cd_level_completed">Level completed</string>
+
+    <!-- Book Reader Screen -->
+    <string name="book_listen_chapter">Listen (Male)</string>
+    <string name="book_tap_words_hint">Tap any story word below for instant meaning &amp; audio:</string>
+    <string name="book_reader_library">Library</string>
+    <string name="book_reader_prev_chapter">Previous</string>
+    <string name="book_reader_next_chapter">Next Chapter</string>
+    <string name="book_reader_final_chapter">Final Chapter</string>
+    <string name="book_reader_unlock_vocab">Story Vocabulary</string>
+    <string name="book_reader_reread">Re-read</string>
+    <string name="book_moral_heading">Noble Character Reflection</string>
+    <string name="book_vocab_spotlight_title">Story Vocabulary</string>
+    <string name="book_start_questions">Story Questions (3)</string>
+    <string name="book_question_review_answer">Let\'s check the story:</string>
+    <string name="book_finish_story">Finish Book &amp; Unlock Words</string>
+    <string name="book_words_added_to_wordbook">All 4 new vocabulary words are now unlocked in your Wordbook for flashcard review!</string>
+    <string name="book_read_next_story">Read Next Story</string>
+    <string name="book_back_to_library">Back to Library</string>
+    <string name="book_mode_pdf">PDF Scroll</string>
+    <string name="book_mode_pages">Pages</string>
+    <string name="book_listen_full_story">Listen to Full Story</string>
+    <string name="book_pdf_scroll_hint">Scroll smoothly through every chapter, then review the story words and questions.</string>
+    <string name="book_pdf_answer_all_hint">Answer the 3 story questions above, or finish now to unlock +4 words.</string>
+    <string name="book_glossary_heading">Glossary</string>
+    <string name="book_exercises_heading">Exercises</string>
+    <string name="book_exercises_section_a">A   Checking your understanding</string>
+    <string name="book_exercises_section_hint">Choose the best answer from the story.</string>
+    <string name="book_highlighter_hint">Tap any line to highlight</string>
+    <string name="book_highlighter_clear">Clear</string>
+    <string name="cd_toggle_highlighter">Toggle study highlighter</string>
+    <string name="cd_toggle_layout_mode">Switch between PDF scroll and single page view</string>
+    <string name="cd_highlight_green">Green highlighter</string>
+    <string name="cd_highlight_blue">Blue highlighter</string>
+    <string name="cd_highlight_yellow">Yellow highlighter</string>
+    <string name="cd_highlight_pink">Pink highlighter</string>
+    <string name="cd_text_size_zoom">Cycle reader text size</string>
+    <string name="cd_chapters_menu">Open book contents and jump to chapter</string>
+    <string name="cd_paper_tone_toggle">Switch paper reading tone</string>
+    <string name="book_contents_title">Contents</string>
+    <string name="book_contents_cover">Book Cover</string>
+    <string name="book_paper_white">White</string>
+    <string name="book_paper_sepia">Sepia</string>
+    <string name="book_paper_night">Night</string>
+    <string name="cd_celebration_art">Story completed celebration illustration</string>
+
+    <!-- Study Session (Wordbook Flashcards) -->
+    <string name="study_phase_cards">Flashcards</string>
+    <string name="study_tap_to_flip">Tap card to reveal meaning</string>
+    <string name="study_tap_to_front">Tap to see word</string>
+    <string name="study_listen">Listen</string>
+    <string name="study_listen_slow">Slow 0.7x</string>
+    <string name="study_still_learning">Still learning</string>
+    <string name="study_got_it">Got it</string>
+    <string name="study_example_label">In context</string>
+    <string name="study_quiz_correct">Spot on!</string>
+    <string name="study_next">Continue</string>
+    <string name="study_complete_title">Well practiced!</string>
+    <string name="study_back_to_wordbook">Back to Wordbook</string>
+    <string name="cd_close_session">Close session</string>
+    <string name="cd_bookmark_word">Toggle word bookmark</string>
+    <string name="cd_play_audio">Play male voice pronunciation</string>
+
+    <!-- Wordbook Screen -->
+    <string name="wordbook_title">Wordbook</string>
+    <string name="wordbook_search_hint">Search words, meanings, or story titles…</string>
+    <string name="wordbook_filter_unlocked">Unlocked</string>
+    <string name="wordbook_filter_all">All 400</string>
+    <string name="wordbook_filter_saved">Saved</string>
+    <string name="wordbook_filter_mastered">Mastered</string>
+    <string name="wordbook_filter_custom">My Words</string>
+    <string name="wordbook_practice_saved">Saved (%1$d)</string>
+    <string name="wordbook_add_word">Add Word</string>
+    <string name="wordbook_empty_title">No words in this shelf yet</string>
+    <string name="wordbook_empty_body">Bookmark words while reading any story or add your own everyday English phrase.</string>
+    <string name="cd_empty_wordbook">Stacked pocket dictionary cards illustration</string>
+    <string name="word_detail_note_label">Personal memory note</string>
+    <string name="word_detail_note_hint">Add a reminder, translation, or context…</string>
+    <string name="word_detail_save_note">Save note</string>
+    <string name="word_detail_mark_mastered">Mark mastered</string>
+    <string name="word_detail_mark_learning">Still learning</string>
+    <string name="word_detail_delete_custom">Delete word</string>
+    <string name="add_custom_title">Add to Wordbook</string>
+    <string name="add_custom_term_label">English word or phrase</string>
+    <string name="add_custom_meaning_label">Simple meaning</string>
+    <string name="add_custom_example_label">Example sentence (optional)</string>
+    <string name="add_custom_save">Save to Wordbook</string>
+    <string name="add_custom_error_required">Please enter both a word and its meaning.</string>
+
+    <!-- Dashboard & Comfort Settings -->
+    <string name="dashboard_kicker">Your Reading Journey</string>
+    <string name="dashboard_title">Dashboard</string>
+    <string name="dashboard_ladder_title">10-Level Progress Ladder</string>
+    <string name="dashboard_ladder_subtitle">Tap any level to jump straight into its 10 stories.</string>
+    <string name="dashboard_badges_title">Reader Milestones</string>
+    <string name="dashboard_completed_title">Recently Finished Books</string>
+    <string name="dashboard_completed_books_empty">Finish your first Level 1 story to unlock 4 new words and see your completed books right here.</string>
+    <string name="dashboard_start_first_book_cta">Read Level 1 · Book 1</string>
+    <string name="dashboard_settings_header">Comfort &amp; Settings</string>
+    <string name="profile_stat_streak">Streak</string>
+    <string name="profile_chart_title">7-Day Reading Rhythm</string>
+    <string name="profile_chart_subtitle">Tap any day bar to inspect words practiced.</string>
+    <string name="profile_text_size_title">Reading Text Size</string>
+    <string name="profile_text_size_subtitle">Choose larger text for effortless reading at any age.</string>
+    <string name="profile_text_standard">Standard</string>
+    <string name="profile_text_large">Large (Easy Read)</string>
+    <string name="profile_voice_title">Male Voice Accent</string>
+    <string name="profile_voice_us">US Male</string>
+    <string name="profile_voice_uk">UK Male</string>
+    <string name="profile_voice_test">Hear male voice</string>
+    <string name="profile_goal_title">Daily Word Goal</string>
+    <string name="profile_theme_title">Appearance</string>
+    <string name="profile_theme_system">System</string>
+    <string name="profile_theme_light">Vivid Blue</string>
+    <string name="profile_theme_dark">Deep Sapphire</string>
+    <string name="profile_offline_badge_title">100% Halal, Private &amp; Offline</string>
+    <string name="profile_offline_badge_body">All 100 stories, 400 progressive words, male audio narration, and your reading progress stay privately on your device—no sign-in, no ads, no tracking.</string>
+    <string name="cd_studio_banner">Colorful flashcards, books, and fountain pen desk illustration</string>
+</resources>

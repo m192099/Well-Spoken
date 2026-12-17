@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Left open book page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M3,5.5C3,4.67 3.67,4 4.5,4H9.2C10.52,4 11.4,4.55 12,5.3C12.6,4.55 13.48,4 14.8,4H19.5C20.33,4 21,4.67 21,5.5V17.5C21,18.33 20.33,19 19.5,19H14.5C13.4,19 12.65,19.35 12,20C11.35,19.35 10.6,19 9.5,19H4.5C3.67,19 3,18.33 3,17.5V5.5ZM5,6V17H9.5C10.22,17 10.78,17.16 11.25,17.44V6.8C10.8,6.28 10.12,6 9.2,6H5ZM12.75,6.8V17.44C13.22,17.16 13.78,17 14.5,17H19V6H14.8C13.88,6 13.2,6.28 12.75,6.8Z" />
+    <!-- Heritage bookmark ribbon hanging cleanly on right page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M15,6V12.2L16.5,11.1L18,12.2V6H15Z" />
+</vector>

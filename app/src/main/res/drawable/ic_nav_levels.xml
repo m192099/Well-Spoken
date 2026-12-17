@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Outer compass ring -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M12,2.2C6.59,2.2 2.2,6.59 2.2,12C2.2,17.41 6.59,21.8 12,21.8C17.41,21.8 21.8,17.41 21.8,12C21.8,6.59 17.41,2.2 12,2.2ZM12,4.2C16.31,4.2 19.8,7.69 19.8,12C19.8,16.31 16.31,19.8 12,19.8C7.69,19.8 4.2,16.31 4.2,12C4.2,7.69 7.69,4.2 12,4.2Z" />
+    <!-- Heritage compass needle star -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M16.4,7.6L13.7,13.7L7.6,16.4L10.3,10.3L16.4,7.6ZM12,11.1A0.9,0.9 0 1,0 12,12.9A0.9,0.9 0 1,0 12,11.1Z" />
+</vector>

@@ -1,0 +1,199 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.dailyGoal is int &&
+             data.dailyGoal in [5, 10, 20] &&
+             data.currentStreak is int &&
+             data.currentStreak >= 0 &&
+             data.currentStreak <= 10000 &&
+             data.lastStudyEpochDay is int &&
+             data.lastStudyEpochDay >= 0 &&
+             data.lastStudyEpochDay <= 100000 &&
+             data.todayWordsCount is int &&
+             data.todayWordsCount >= 0 &&
+             data.todayWordsCount <= 1000 &&
+             data.todayEpochDay is int &&
+             data.todayEpochDay >= 0 &&
+             data.todayEpochDay <= 100000 &&
+             data.completedLessonIds is list &&
+             data.completedLessonIds.size() <= 50 &&
+             (data.completedLessonIds.size() == 0 || data.completedLessonIds[0] is string) &&
+             data.studyHistory is map &&
+             data.studyHistory.size() <= 60 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidWordProgress(data, userId, wordId) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.wordId is string &&
+             isValidId(data.wordId) &&
+             data.wordId == wordId &&
+             data.status is string &&
+             data.status.size() >= 3 &&
+             data.status.size() <= 16 &&
+             data.status in ['NEW', 'LEARNING', 'MASTERED'] &&
+             data.bookmarked is bool &&
+             (!('personalNote' in data) || (data.personalNote is string && data.personalNote.size() <= 160)) &&
+             data.reviewCount is int &&
+             data.reviewCount >= 0 &&
+             data.reviewCount <= 100000 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidCustomWord(data, userId) {
+      return data.userId is string &&
+             data.userId.size() >= 1 &&
+             data.userId.size() <= 128 &&
+             data.userId == userId &&
+             data.userId == request.auth.uid &&
+             data.term is string &&
+             data.term.size() >= 1 &&
+             data.term.size() <= 60 &&
+             data.meaning is string &&
+             data.meaning.size() >= 1 &&
+             data.meaning.size() <= 200 &&
+             (!('exampleSentence' in data) || (data.exampleSentence is string && data.exampleSentence.size() <= 240)) &&
+             data.bookmarked is bool &&
+             data.mastered is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'dailyGoal', 'currentStreak', 'lastStudyEpochDay',
+                         'todayWordsCount', 'todayEpochDay', 'completedLessonIds',
+                         'studyHistory', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'dailyGoal', 'currentStreak', 'lastStudyEpochDay',
+                         'todayWordsCount', 'todayEpochDay', 'completedLessonIds',
+                         'studyHistory', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'dailyGoal', 'currentStreak', 'lastStudyEpochDay',
+                         'todayWordsCount', 'todayEpochDay', 'completedLessonIds',
+                         'studyHistory', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /wordProgress/{wordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(wordId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(wordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'wordId', 'status', 'bookmarked',
+                           'reviewCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'wordId', 'status', 'bookmarked',
+                           'personalNote', 'reviewCount', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidWordProgress(incoming(), userId, wordId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(wordId) &&
+                         isValidWordProgress(incoming(), userId, wordId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().wordId == existing().wordId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'bookmarked', 'personalNote', 'reviewCount', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(wordId);
+      }
+
+      match /customWords/{customWordId} {
+        allow get: if isOwner(userId) && isValidId(userId) && isValidId(customWordId);
+        allow list: if isOwner(userId) && isValidId(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(customWordId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'term', 'meaning', 'bookmarked',
+                           'mastered', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'term', 'meaning', 'exampleSentence',
+                           'bookmarked', 'mastered', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomWord(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(userId) &&
+                         isValidId(customWordId) &&
+                         isValidCustomWord(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'term', 'meaning', 'exampleSentence',
+                           'bookmarked', 'mastered', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(userId) && isValidId(customWordId);
+      }
+    }
+  }
+}

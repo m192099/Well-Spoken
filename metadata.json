@@ -1,0 +1,6 @@
+{
+  "name": "Wellspoken",
+  "description": "An offline 10-level Oxford Bookworms-style English storybook library with 100 original halal stories rooted in noble Islamic manners, dramatic endings, 400 progressive vocabulary words, male audio narration, comprehension questions, and a full reading progress dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
