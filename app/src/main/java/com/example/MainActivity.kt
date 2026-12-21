@@ -296,6 +296,9 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                                         },
                                         onPracticeSaved = {
                                             viewModel.startWordbookPractice(dashboardData, savedOnly = true)
+                                        },
+                                        onReviewDue = {
+                                            viewModel.startDueReview(dashboardData)
                                         }
                                     )
 

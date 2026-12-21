@@ -1,6 +1,7 @@
 package com.example.data
 
 import android.content.Context
+import androidx.room.ColumnInfo
 import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
@@ -10,6 +11,8 @@ import androidx.room.PrimaryKey
 import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 import kotlinx.coroutines.flow.Flow
 
 @Entity(tableName = "learning_profile")
@@ -36,7 +39,11 @@ data class WordProgressEntity(
     val bookmarked: Boolean,
     val personalNote: String,
     val reviewCount: Int,
-    val updatedAtMillis: Long
+    val updatedAtMillis: Long,
+    @ColumnInfo(defaultValue = "0") val repetitions: Int = 0,
+    @ColumnInfo(defaultValue = "0") val intervalDays: Int = 0,
+    @ColumnInfo(defaultValue = "2.5") val easeFactor: Double = SpacedRepetition.DEFAULT_EASE,
+    @ColumnInfo(defaultValue = "0") val dueAtMillis: Long = 0L
 )
 
 @Entity(tableName = "custom_words")
@@ -47,7 +54,11 @@ data class CustomWordEntity(
     val exampleSentence: String,
     val bookmarked: Boolean,
     val mastered: Boolean,
-    val createdAtMillis: Long
+    val createdAtMillis: Long,
+    @ColumnInfo(defaultValue = "0") val repetitions: Int = 0,
+    @ColumnInfo(defaultValue = "0") val intervalDays: Int = 0,
+    @ColumnInfo(defaultValue = "2.5") val easeFactor: Double = SpacedRepetition.DEFAULT_EASE,
+    @ColumnInfo(defaultValue = "0") val dueAtMillis: Long = 0L
 )
 
 @Dao
@@ -88,6 +99,9 @@ interface WellspokenDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertCustomWord(entity: CustomWordEntity)
 
+    @Query("SELECT * FROM word_progress WHERE dueAtMillis > 0 AND dueAtMillis <= :nowMillis ORDER BY dueAtMillis ASC")
+    suspend fun getDueWordProgress(nowMillis: Long): List<WordProgressEntity>
+
     @Query("DELETE FROM custom_words WHERE id = :id")
     suspend fun deleteCustomWordById(id: Long)
 }
@@ -99,8 +113,8 @@ interface WellspokenDao {
         WordProgressEntity::class,
         CustomWordEntity::class
     ],
-    version = 1,
-    exportSchema = false
+    version = 2,
+    exportSchema = true
 )
 abstract class WellspokenDatabase : RoomDatabase() {
     abstract fun wellspokenDao(): WellspokenDao
@@ -109,13 +123,29 @@ abstract class WellspokenDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: WellspokenDatabase? = null
 
+        /** Adds spaced-repetition columns. Words reviewed before v2 become due immediately. */
+        val MIGRATION_1_2: Migration = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                for (table in listOf("word_progress", "custom_words")) {
+                    db.execSQL("ALTER TABLE $table ADD COLUMN repetitions INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE $table ADD COLUMN intervalDays INTEGER NOT NULL DEFAULT 0")
+                    db.execSQL("ALTER TABLE $table ADD COLUMN easeFactor REAL NOT NULL DEFAULT 2.5")
+                    db.execSQL("ALTER TABLE $table ADD COLUMN dueAtMillis INTEGER NOT NULL DEFAULT 0")
+                }
+                db.execSQL(
+                    "UPDATE word_progress SET dueAtMillis = CAST(strftime('%s','now') AS INTEGER) * 1000 " +
+                        "WHERE reviewCount > 0"
+                )
+            }
+        }
+
         fun getInstance(context: Context): WellspokenDatabase {
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: Room.databaseBuilder(
                     context.applicationContext,
                     WellspokenDatabase::class.java,
                     "wellspoken_local.db"
-                ).build().also { INSTANCE = it }
+                ).addMigrations(MIGRATION_1_2).build().also { INSTANCE = it }
             }
         }
     }

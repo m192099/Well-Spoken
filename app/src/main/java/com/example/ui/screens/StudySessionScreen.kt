@@ -1,10 +1,10 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.spring
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -40,7 +40,7 @@ import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -414,7 +414,7 @@ private fun FlashcardStep(
                                         modifier = Modifier.testTag("play_example_audio")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.VolumeUp,
+                                            imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                             contentDescription = stringResource(R.string.cd_play_audio),
                                             tint = MaterialTheme.colorScheme.primary
                                         )

@@ -47,7 +47,8 @@ class LearningRepository(private val dao: WellspokenDao) {
                     status = row.status,
                     bookmarked = row.bookmarked,
                     personalNote = row.personalNote,
-                    reviewCount = row.reviewCount
+                    reviewCount = row.reviewCount,
+                    dueAtMillis = row.dueAtMillis
                 )
             }
         }
@@ -62,7 +63,8 @@ class LearningRepository(private val dao: WellspokenDao) {
                     exampleSentence = row.exampleSentence,
                     bookmarked = row.bookmarked,
                     mastered = row.mastered,
-                    createdAtMillis = row.createdAtMillis
+                    createdAtMillis = row.createdAtMillis,
+                    dueAtMillis = row.dueAtMillis
                 )
             }
         }
@@ -147,6 +149,60 @@ class LearningRepository(private val dao: WellspokenDao) {
             )
         }
         dao.upsertWordProgress(updated)
+    }
+
+    /** Records a flashcard answer for a book word and schedules its next review. */
+    suspend fun recordReview(wordId: String, remembered: Boolean, nowMillis: Long = System.currentTimeMillis()) {
+        val existing = dao.getWordProgressOnce(wordId)
+        val next = SpacedRepetition.schedule(
+            previous = SrsState(
+                repetitions = existing?.repetitions ?: 0,
+                intervalDays = existing?.intervalDays ?: 0,
+                easeFactor = existing?.easeFactor ?: SpacedRepetition.DEFAULT_EASE,
+                dueAtMillis = existing?.dueAtMillis ?: 0L
+            ),
+            remembered = remembered,
+            nowMillis = nowMillis
+        )
+        val base = existing ?: WordProgressEntity(
+            wordId = wordId,
+            status = WordStatus.NEW.name,
+            bookmarked = false,
+            personalNote = "",
+            reviewCount = 0,
+            updatedAtMillis = nowMillis
+        )
+        dao.upsertWordProgress(
+            base.copy(
+                status = (if (remembered) WordStatus.MASTERED else WordStatus.LEARNING).name,
+                reviewCount = base.reviewCount + 1,
+                repetitions = next.repetitions,
+                intervalDays = next.intervalDays,
+                easeFactor = next.easeFactor,
+                dueAtMillis = next.dueAtMillis,
+                updatedAtMillis = nowMillis
+            )
+        )
+    }
+
+    /** Records a flashcard answer for a personal word and schedules its next review. */
+    suspend fun recordCustomReview(customWordId: String, remembered: Boolean, nowMillis: Long = System.currentTimeMillis()) {
+        val numericId = customWordId.toLongOrNull() ?: return
+        val existing = dao.getCustomWordOnce(numericId) ?: return
+        val next = SpacedRepetition.schedule(
+            previous = SrsState(existing.repetitions, existing.intervalDays, existing.easeFactor, existing.dueAtMillis),
+            remembered = remembered,
+            nowMillis = nowMillis
+        )
+        dao.upsertCustomWord(
+            existing.copy(
+                mastered = remembered,
+                repetitions = next.repetitions,
+                intervalDays = next.intervalDays,
+                easeFactor = next.easeFactor,
+                dueAtMillis = next.dueAtMillis
+            )
+        )
     }
 
     suspend fun addCustomWord(

@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.BookLibraryCatalog
 import com.example.data.LearningRepository
 import com.example.data.PreferencesRepository
+import com.example.data.SpacedRepetition
 import com.example.data.SpeechController
 import com.example.model.BookVocabWord
 import com.example.model.CustomWordRecord
@@ -73,6 +74,20 @@ data class DashboardData(
     val savedCount: Int
         get() = wordProgress.values.count { it.bookmarked } +
             customWords.count { it.bookmarked }
+
+    /** Book words whose scheduled review time has passed, most overdue first. */
+    fun dueBookWords(nowMillis: Long = System.currentTimeMillis()): List<BookVocabWord> =
+        BookLibraryCatalog.allVocabulary
+            .filter { SpacedRepetition.isDue(wordProgress[it.id]?.dueAtMillis ?: 0L, nowMillis) }
+            .sortedBy { wordProgress[it.id]?.dueAtMillis ?: 0L }
+
+    fun dueCustomWords(nowMillis: Long = System.currentTimeMillis()): List<CustomWordRecord> =
+        customWords
+            .filter { SpacedRepetition.isDue(it.dueAtMillis, nowMillis) }
+            .sortedBy { it.dueAtMillis }
+
+    val dueCount: Int
+        get() = dueBookWords().size + dueCustomWords().size
 }
 
 enum class BookReaderPhase {
@@ -404,36 +419,10 @@ class LearningViewModel(
         } else {
             data.unlockedVocabulary.take(12)
         }
-        val bookCards = bookWords.map { vocab ->
-            val sourceBook = BookLibraryCatalog.getBook(vocab.bookId)
-            StudyCardItem(
-                id = vocab.id,
-                term = vocab.word,
-                phonetic = vocab.phonetic,
-                partOfSpeech = vocab.partOfSpeech,
-                meaning = vocab.meaning,
-                exampleSentence = vocab.example,
-                tip = sourceBook?.let { "From Level ${it.levelNumber}: ${it.title}" }
-                    ?: "Level ${vocab.levelNumber} Story Vocabulary",
-                isCustomWord = false
-            )
-        }
+        val bookCards = bookWords.map { it.toStudyCard() }
         val customCards = data.customWords
             .filter { if (savedOnly) it.bookmarked else true }
-            .map { custom ->
-                StudyCardItem(
-                    id = custom.id,
-                    term = custom.term,
-                    phonetic = "Personal note",
-                    partOfSpeech = "my word",
-                    meaning = custom.meaning,
-                    exampleSentence = custom.exampleSentence.ifBlank {
-                        "Tap Listen to practice saying this word aloud."
-                    },
-                    tip = "Saved in your personal Wordbook.",
-                    isCustomWord = true
-                )
-            }
+            .map { it.toStudyCard() }
         val allCards = (bookCards + customCards).take(16)
         if (allCards.isEmpty()) {
             val msg = if (savedOnly) {
@@ -452,6 +441,51 @@ class LearningViewModel(
         )
     }
 
+    /** Starts a session with only the words whose spaced-repetition review is due, most overdue first. */
+    fun startDueReview(data: DashboardData) {
+        val now = System.currentTimeMillis()
+        val dueBook = data.dueBookWords(now).map { (data.wordProgress[it.id]?.dueAtMillis ?: 0L) to it.toStudyCard() }
+        val dueCustom = data.dueCustomWords(now).map { it.dueAtMillis to it.toStudyCard() }
+        val cards = (dueBook + dueCustom).sortedBy { it.first }.map { it.second }.take(16)
+        if (cards.isEmpty()) {
+            _snackbarMessages.tryEmit("Nothing due right now. Come back later!")
+            return
+        }
+        speechController.stop()
+        _studySession.value = StudySessionState(
+            title = "Review Due",
+            cards = cards,
+            phase = StudyPhase.FLASHCARDS
+        )
+    }
+
+    private fun BookVocabWord.toStudyCard(): StudyCardItem {
+        val sourceBook = BookLibraryCatalog.getBook(bookId)
+        return StudyCardItem(
+            id = id,
+            term = word,
+            phonetic = phonetic,
+            partOfSpeech = partOfSpeech,
+            meaning = meaning,
+            exampleSentence = example,
+            tip = sourceBook?.let { "From Level ${it.levelNumber}: ${it.title}" }
+                ?: "Level $levelNumber Story Vocabulary",
+            isCustomWord = false
+        )
+    }
+
+    private fun CustomWordRecord.toStudyCard(): StudyCardItem = StudyCardItem(
+        id = id,
+        term = term,
+        phonetic = "Personal note",
+        partOfSpeech = "my word",
+        meaning = meaning,
+        exampleSentence = exampleSentence.ifBlank {
+            "Tap Listen to practice saying this word aloud."
+        },
+        tip = "Saved in your personal Wordbook.",
+        isCustomWord = true
+    )
     fun closeStudySession() {
         speechController.stop()
         _studySession.value = null
@@ -468,16 +502,9 @@ class LearningViewModel(
 
         viewModelScope.launch {
             if (card.isCustomWord) {
-                repository.updateCustomWord(
-                    customWordId = card.id,
-                    mastered = mastered
-                )
+                repository.recordCustomReview(customWordId = card.id, remembered = mastered)
             } else {
-                repository.upsertWordProgress(
-                    wordId = card.id,
-                    status = if (mastered) WordStatus.MASTERED else WordStatus.LEARNING,
-                    incrementReview = true
-                )
+                repository.recordReview(wordId = card.id, remembered = mastered)
             }
             repository.recordStudyActivity(wordsPracticedDelta = 1)
         }

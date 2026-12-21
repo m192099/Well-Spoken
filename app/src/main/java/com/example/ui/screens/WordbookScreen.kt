@@ -31,7 +31,8 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Schedule
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -107,7 +108,8 @@ fun WordbookScreen(
     onAddCustomWord: (String, String, String) -> Unit,
     onDeleteCustomWord: (String) -> Unit,
     onPracticeUnlocked: () -> Unit,
-    onPracticeSaved: () -> Unit
+    onPracticeSaved: () -> Unit,
+    onReviewDue: () -> Unit
 ) {
     val extended = LocalWellspokenColors.current
     var searchQuery by rememberSaveable { mutableStateOf("") }
@@ -234,6 +236,37 @@ fun WordbookScreen(
                             )
                         }
                     }
+                }
+            }
+
+            // Spaced-repetition review
+            item(key = "wb_review_due") {
+                val dueCount = data.dueCount
+                Button(
+                    onClick = onReviewDue,
+                    enabled = dueCount > 0,
+                    shape = RoundedCornerShape(18.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = extended.gold,
+                        contentColor = Color.Black
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 50.dp)
+                        .testTag("review_due_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Schedule,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = if (dueCount > 0) "Review due ($dueCount)" else "No reviews due",
+                        style = MaterialTheme.typography.labelLarge,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
                 }
             }
 
@@ -791,7 +824,7 @@ private fun WordbookEntryCard(
                 modifier = Modifier.testTag("wb_speak_${item.id}")
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.VolumeUp,
+                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = stringResource(R.string.cd_play_audio),
                     tint = if (isSpeaking) extended.gold else MaterialTheme.colorScheme.primary
                 )

@@ -1,11 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.core.spring
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
@@ -47,7 +47,7 @@ import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.BorderColor
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FormatSize
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material.icons.rounded.ViewAgenda
@@ -985,7 +985,7 @@ private fun BookContentsJumpSheetContent(
                 ContentsJumpRow(
                     leadingBadge = "p.${chapter.chapterNumber}",
                     title = "${chapter.chapterNumber}  ${chapter.heading}",
-                    icon = Icons.Rounded.MenuBook,
+                    icon = Icons.AutoMirrored.Rounded.MenuBook,
                     selected = activePdfIndex == chapter.chapterNumber,
                     onClick = { onSelectChapter(chapter.chapterNumber - 1) },
                     testTagName = "toc_item_ch_${chapter.chapterNumber}"

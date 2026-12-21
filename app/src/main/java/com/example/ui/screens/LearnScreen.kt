@@ -31,7 +31,7 @@ import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Translate
 import androidx.compose.material3.Button
@@ -795,7 +795,7 @@ private fun GradedBookCard(
                         horizontalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Icon(
-                            imageVector = if (isCompleted) Icons.Rounded.AutoAwesome else Icons.Rounded.MenuBook,
+                            imageVector = if (isCompleted) Icons.Rounded.AutoAwesome else Icons.AutoMirrored.Rounded.MenuBook,
                             contentDescription = null,
                             tint = if (isCompleted) extended.mastery else MaterialTheme.colorScheme.primary,
                             modifier = Modifier.size(15.dp)

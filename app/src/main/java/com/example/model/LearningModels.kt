@@ -90,7 +90,8 @@ data class WordProgressRecord(
     val status: String = WordStatus.NEW.name,
     val bookmarked: Boolean = false,
     val personalNote: String = "",
-    val reviewCount: Int = 0
+    val reviewCount: Int = 0,
+    val dueAtMillis: Long = 0L
 ) {
     fun resolvedStatus(): WordStatus = WordStatus.fromRaw(status)
 }
@@ -102,5 +103,6 @@ data class CustomWordRecord(
     val exampleSentence: String = "",
     val bookmarked: Boolean = true,
     val mastered: Boolean = false,
-    val createdAtMillis: Long = 0L
+    val createdAtMillis: Long = 0L,
+    val dueAtMillis: Long = 0L
 )

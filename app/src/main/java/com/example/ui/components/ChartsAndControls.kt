@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -9,7 +11,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -33,7 +34,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.SlowMotionVideo
-import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -58,7 +59,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.dp
 import com.example.data.LearningRepository
 import com.example.ui.theme.LocalWellspokenColors
 import kotlin.math.PI
@@ -394,7 +394,7 @@ fun AudioPillButton(
                 LiveSoundWaveBars(color = contentColor)
             } else {
                 Icon(
-                    imageVector = if (slow) Icons.Rounded.SlowMotionVideo else Icons.Rounded.VolumeUp,
+                    imageVector = if (slow) Icons.Rounded.SlowMotionVideo else Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = label,
                     tint = contentColor,
                     modifier = Modifier.size(18.dp)
