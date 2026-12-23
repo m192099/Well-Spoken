@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -40,7 +39,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -59,9 +57,12 @@ import com.example.model.BookLevelInfo
 import com.example.model.BookVocabWord
 import com.example.model.GradedBook
 import com.example.ui.components.AudioPillButton
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
 import com.example.ui.theme.LocalWellspokenColors
 import com.example.ui.theme.LoraBookFontFamily
 import com.example.ui.theme.PlusJakartaFontFamily
+import com.example.ui.theme.oxfordBlueCoverForBook
 import kotlin.math.PI
 import kotlin.math.sin
 
@@ -118,8 +119,14 @@ internal fun rememberOxfordBookParagraph(
     vocabulary: List<BookVocabWord>,
     highlightBackground: Color?
 ): AnnotatedString {
-    val inkColor = LocalWellspokenColors.current.bookPaperInk
-    return remember(paragraph, vocabulary, highlightBackground, inkColor) {
+    val extended = LocalWellspokenColors.current
+    val inkColor = extended.bookPaperInk
+    val vocabHighlightColor = if (extended.isDark) {
+        com.example.ui.theme.ElectricCyanPrimary
+    } else {
+        MaterialTheme.colorScheme.primary
+    }
+    return remember(paragraph, vocabulary, highlightBackground, inkColor, vocabHighlightColor) {
         buildAnnotatedString {
             append(paragraph)
             if (highlightBackground != null) {
@@ -140,9 +147,16 @@ internal fun rememberOxfordBookParagraph(
                     if (validStart && validEnd) {
                         addStyle(
                             style = SpanStyle(
-                                color = inkColor,
-                                fontWeight = FontWeight.Bold
+                                color = vocabHighlightColor,
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline
                             ),
+                            start = idx,
+                            end = endIdx
+                        )
+                        addStringAnnotation(
+                            tag = VOCAB_ANNOTATION_TAG,
+                            annotation = vocab.id,
                             start = idx,
                             end = endIdx
                         )
@@ -153,6 +167,8 @@ internal fun rememberOxfordBookParagraph(
         }
     }
 }
+
+internal const val VOCAB_ANNOTATION_TAG = "vocab_id"
 
 /**
  * Iconic Oxford Bookworms deep navy cover page with top-right series tab, white-framed
@@ -169,12 +185,15 @@ internal fun OxfordBookCoverPage(
 ) {
     val extended = LocalWellspokenColors.current
     val coverArt = remember(book.id) { ChapterArtworkCatalog.coverArtForBook(book) }
+    val coverBlueTone = remember(book.levelNumber, book.bookNumber) {
+        oxfordBlueCoverForBook(book.levelNumber, book.bookNumber)
+    }
     val waveColor = extended.oxfordCoverGoldWave
 
     Surface(
-        shape = RoundedCornerShape(4.dp),
-        color = extended.oxfordCoverNavy,
-        shadowElevation = 4.dp,
+        shape = RoundedCornerShape(8.dp),
+        color = coverBlueTone,
+        shadowElevation = 6.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("oxford_book_cover")
@@ -191,7 +210,7 @@ internal fun OxfordBookCoverPage(
             ) {
                 Surface(
                     color = Color.White,
-                    shape = RoundedCornerShape(topStart = 2.dp, bottomStart = 2.dp)
+                    shape = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp)
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 18.dp, vertical = 7.dp),
@@ -203,7 +222,7 @@ internal fun OxfordBookCoverPage(
                             fontWeight = FontWeight.SemiBold,
                             fontStyle = FontStyle.Italic,
                             fontSize = 18.sp,
-                            color = extended.oxfordCoverNavy
+                            color = coverBlueTone
                         )
                         Canvas(
                             modifier = Modifier
@@ -275,9 +294,11 @@ internal fun OxfordBookCoverPage(
                         .border(BorderStroke(3.dp, Color.White))
                         .background(Color.White)
                 ) {
-                    Image(
-                        painter = painterResource(coverArt.drawableRes),
+                    FastDrawableImage(
+                        drawableRes = coverArt.drawableRes,
                         contentDescription = coverArt.contentDescription,
+                        targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX,
+                        placeholderColor = coverBlueTone,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -442,9 +463,11 @@ private fun OxfordFramedIllustration(
             shape = RoundedCornerShape(1.dp),
             modifier = Modifier.fillMaxWidth()
         ) {
-            Image(
-                painter = painterResource(art.drawableRes),
+            FastDrawableImage(
+                drawableRes = art.drawableRes,
                 contentDescription = art.contentDescription,
+                targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX,
+                placeholderColor = extended.bookPageNumFill,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -516,7 +539,7 @@ internal fun OxfordChapterPdfPage(
                 pageNumber = chapter.chapterNumber
             )
 
-            // Numbered Oxford Chapter Title + Single Quiet Listen Button
+            // Numbered Oxford Chapter Title + Crisp Vivid Blue Listen Button
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -524,16 +547,22 @@ internal fun OxfordChapterPdfPage(
             ) {
                 Row(
                     modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Text(
-                        text = chapter.chapterNumber.toString(),
-                        fontFamily = PlusJakartaFontFamily,
-                        fontWeight = FontWeight.Bold,
-                        fontSize = (20f * textZoomScale).coerceAtMost(26f).sp,
-                        color = extended.bookPaperInk
-                    )
+                    Surface(
+                        color = oxfordBlueCoverForBook(book.levelNumber, book.bookNumber),
+                        shape = RoundedCornerShape(8.dp)
+                    ) {
+                        Text(
+                            text = chapter.chapterNumber.toString(),
+                            fontFamily = PlusJakartaFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = (16f * textZoomScale).coerceAtMost(21f).sp,
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
                     Text(
                         text = chapter.heading,
                         fontFamily = PlusJakartaFontFamily,
@@ -550,12 +579,12 @@ internal fun OxfordChapterPdfPage(
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(34.dp)
+                            .size(36.dp)
                             .background(
                                 color = if (isChapterPlaying) {
                                     extended.gold
                                 } else {
-                                    extended.bookPageNumFill
+                                    MaterialTheme.colorScheme.primaryContainer
                                 },
                                 shape = CircleShape
                             ),
@@ -567,9 +596,9 @@ internal fun OxfordChapterPdfPage(
                             tint = if (isChapterPlaying) {
                                 MaterialTheme.colorScheme.onSecondary
                             } else {
-                                extended.bookPaperInk
+                                MaterialTheme.colorScheme.primary
                             },
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(19.dp)
                         )
                     }
                 }

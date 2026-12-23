@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,6 +22,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
@@ -31,7 +31,6 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Style
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -56,7 +55,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -68,6 +66,8 @@ import com.example.model.WordStatus
 import com.example.ui.DashboardData
 import com.example.ui.components.AudioPillButton
 import com.example.ui.components.EditorialPillTag
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
 import com.example.ui.theme.LocalWellspokenColors
 
 private enum class WordbookFilter(val labelRes: Int) {
@@ -91,7 +91,8 @@ private data class DisplayWordItem(
     val isBookmarked: Boolean,
     val isMastered: Boolean,
     val personalNote: String,
-    val isCustom: Boolean
+    val isCustom: Boolean,
+    val searchBlob: String
 )
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -120,6 +121,7 @@ fun WordbookScreen(
             val progress = data.wordProgress[vocab.id]
             val sourceBook = BookLibraryCatalog.getBook(vocab.bookId)
             val unlocked = vocab.bookId in data.completedBookIds || (progress?.bookmarked == true)
+            val sourceLabel = sourceBook?.let { "Lv ${it.levelNumber} · ${it.title}" } ?: "Level ${vocab.levelNumber}"
             DisplayWordItem(
                 id = vocab.id,
                 term = vocab.word,
@@ -127,13 +129,14 @@ fun WordbookScreen(
                 partOfSpeech = vocab.partOfSpeech,
                 meaning = vocab.meaning,
                 example = vocab.example,
-                sourceLabel = sourceBook?.let { "Lv ${it.levelNumber} · ${it.title}" } ?: "Level ${vocab.levelNumber}",
+                sourceLabel = sourceLabel,
                 levelNumber = vocab.levelNumber,
                 isUnlocked = unlocked,
                 isBookmarked = progress?.bookmarked ?: false,
                 isMastered = progress?.resolvedStatus() == WordStatus.MASTERED,
                 personalNote = progress?.personalNote.orEmpty(),
-                isCustom = false
+                isCustom = false,
+                searchBlob = "${vocab.word} ${vocab.meaning} $sourceLabel".lowercase()
             )
         }
         val customItems = data.customWords.map { custom ->
@@ -150,7 +153,8 @@ fun WordbookScreen(
                 isBookmarked = custom.bookmarked,
                 isMastered = custom.mastered,
                 personalNote = "",
-                isCustom = true
+                isCustom = true,
+                searchBlob = "${custom.term} ${custom.meaning} my wordbook".lowercase()
             )
         }
         customItems + storyItems
@@ -166,11 +170,7 @@ fun WordbookScreen(
                 WordbookFilter.MASTERED -> item.isMastered
                 WordbookFilter.CUSTOM -> item.isCustom
             }
-            val matchesQuery = q.isEmpty() ||
-                item.term.lowercase().contains(q) ||
-                item.meaning.lowercase().contains(q) ||
-                item.sourceLabel.lowercase().contains(q)
-            matchesFilter && matchesQuery
+            matchesFilter && (q.isEmpty() || item.searchBlob.contains(q))
         }
     }
 
@@ -196,22 +196,28 @@ fun WordbookScreen(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
                             text = stringResource(R.string.wordbook_title),
                             style = MaterialTheme.typography.headlineMedium,
-                            color = Color.White
+                            fontWeight = FontWeight.ExtraBold,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
+                        val totalStoryWords = remember { BookLibraryCatalog.totalVocabCount() }
                         Text(
-                            text = "${data.unlockedWordsCount} / 400 story words unlocked · ${data.masteredCount} mastered",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = extended.onBackdropMuted
+                            text = "${data.unlockedWordsCount} / ${"%,d".format(totalStoryWords)} unlocked · ${data.masteredCount} mastered",
+                            style = MaterialTheme.typography.bodySmall.copy(fontFeatureSettings = "tnum"),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     Surface(
                         onClick = { showAddSheet = true },
                         shape = CircleShape,
-                        color = extended.gold,
+                        color = MaterialTheme.colorScheme.primary,
+                        shadowElevation = 3.dp,
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("add_custom_word_button")
@@ -224,13 +230,14 @@ fun WordbookScreen(
                             Icon(
                                 imageVector = Icons.Rounded.Add,
                                 contentDescription = stringResource(R.string.wordbook_add_word),
-                                tint = MaterialTheme.colorScheme.onSecondary,
+                                tint = MaterialTheme.colorScheme.onPrimary,
                                 modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = stringResource(R.string.wordbook_add_word),
                                 style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSecondary
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimary
                             )
                         }
                     }
@@ -247,12 +254,13 @@ fun WordbookScreen(
                         onClick = onPracticeUnlocked,
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            contentColor = MaterialTheme.colorScheme.primary
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary
                         ),
+                        elevation = ButtonDefaults.buttonElevation(defaultElevation = 2.dp),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 50.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("practice_unlocked_button")
                     ) {
                         Icon(
@@ -264,6 +272,7 @@ fun WordbookScreen(
                         Text(
                             text = "Practice Unlocked",
                             style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -273,13 +282,13 @@ fun WordbookScreen(
                         onClick = onPracticeSaved,
                         shape = RoundedCornerShape(18.dp),
                         colors = ButtonDefaults.outlinedButtonColors(
-                            containerColor = Color.White.copy(alpha = 0.16f),
-                            contentColor = Color.White
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            contentColor = MaterialTheme.colorScheme.onSurface
                         ),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        border = BorderStroke(0.9.dp, extended.borderSubtle),
                         modifier = Modifier
                             .weight(1f)
-                            .heightIn(min = 50.dp)
+                            .heightIn(min = 52.dp)
                             .testTag("practice_saved_button")
                     ) {
                         Icon(
@@ -292,6 +301,7 @@ fun WordbookScreen(
                         Text(
                             text = stringResource(R.string.wordbook_practice_saved, data.savedCount),
                             style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -299,7 +309,7 @@ fun WordbookScreen(
                 }
             }
 
-            // Search Field
+            // Sleek Mobbin Pill Search Field
             item(key = "wb_search") {
                 OutlinedTextField(
                     value = searchQuery,
@@ -308,7 +318,8 @@ fun WordbookScreen(
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Rounded.Search,
-                            contentDescription = null
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     },
                     trailingIcon = {
@@ -322,11 +333,11 @@ fun WordbookScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(20.dp),
+                    shape = CircleShape,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surface,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surface,
-                        focusedBorderColor = extended.gold,
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
                         unfocusedBorderColor = extended.borderSubtle
                     ),
                     modifier = Modifier
@@ -335,7 +346,7 @@ fun WordbookScreen(
                 )
             }
 
-            // Filter Pills
+            // Refined Sapphire Filter Capsules
             item(key = "wb_filters") {
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(WordbookFilter.entries) { filter ->
@@ -343,8 +354,9 @@ fun WordbookScreen(
                         Surface(
                             onClick = { activeFilter = filter },
                             shape = CircleShape,
-                            color = if (selected) extended.gold else MaterialTheme.colorScheme.surface,
-                            border = BorderStroke(1.dp, if (selected) Color.White else extended.borderSubtle),
+                            color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                            border = if (selected) null else BorderStroke(0.9.dp, extended.borderSubtle),
+                            shadowElevation = if (selected) 3.dp else 0.dp,
                             modifier = Modifier
                                 .heightIn(min = 48.dp)
                                 .testTag("wb_filter_${filter.name.lowercase()}")
@@ -356,8 +368,9 @@ fun WordbookScreen(
                                 Text(
                                     text = stringResource(filter.labelRes),
                                     style = MaterialTheme.typography.labelLarge,
+                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
                                     color = if (selected) {
-                                        MaterialTheme.colorScheme.onSecondary
+                                        MaterialTheme.colorScheme.onPrimary
                                     } else {
                                         MaterialTheme.colorScheme.onSurface
                                     }
@@ -381,9 +394,11 @@ fun WordbookScreen(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            Image(
-                                painter = painterResource(R.drawable.img_empty_wordbook_1797372882278),
+                            FastDrawableImage(
+                                drawableRes = R.drawable.img_empty_wordbook_1797372882278,
                                 contentDescription = stringResource(R.string.cd_empty_wordbook),
+                                targetWidthPx = ImageDecodeBuckets.THUMB_WIDTH_PX,
+                                placeholderColor = MaterialTheme.colorScheme.surfaceVariant,
                                 contentScale = ContentScale.Crop,
                                 modifier = Modifier
                                     .size(136.dp)
@@ -399,9 +414,10 @@ fun WordbookScreen(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
                             )
+                            val formattedTotal = remember { "%,d".format(BookLibraryCatalog.totalVocabCount()) }
                             Text(
                                 text = if (activeFilter == WordbookFilter.UNLOCKED) {
-                                    "Every completed story unlocks 4 new progressive vocabulary words right here—or tap \"All 400\" above to preview the entire glossary."
+                                    "Every completed story unlocks 12 new progressive vocabulary words right here—or tap \"All $formattedTotal\" above to preview the entire word bank."
                                 } else {
                                     stringResource(R.string.wordbook_empty_body)
                                 },
@@ -417,7 +433,7 @@ fun WordbookScreen(
                                         .heightIn(min = 48.dp)
                                         .testTag("browse_all_400_button")
                                 ) {
-                                    Text("Preview All 400 Words")
+                                    Text("Preview All $formattedTotal Words")
                                 }
                             }
                         }
@@ -726,9 +742,10 @@ private fun WordbookEntryCard(
     val extended = LocalWellspokenColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(22.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, extended.borderSubtle),
+        border = BorderStroke(0.9.dp, extended.borderSubtle),
+        shadowElevation = if (extended.isDark) 0.dp else 1.5.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("word_card_${item.id}")
@@ -791,7 +808,7 @@ private fun WordbookEntryCard(
                 modifier = Modifier.testTag("wb_speak_${item.id}")
             ) {
                 Icon(
-                    imageVector = Icons.Rounded.VolumeUp,
+                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = stringResource(R.string.cd_play_audio),
                     tint = if (isSpeaking) extended.gold else MaterialTheme.colorScheme.primary
                 )

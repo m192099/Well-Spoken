@@ -13,7 +13,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -75,6 +75,23 @@ private val WellspokenDarkColorScheme = darkColorScheme(
     onErrorContainer = RoseOnErrorContainerDark
 )
 
+private val OxfordBlueSpectrumCovers = listOf(
+    OxfordCoverNavy,
+    OxfordBlueCobalt,
+    OxfordBlueCerulean,
+    OxfordBlueMarine,
+    OxfordBlueIndigo
+)
+
+/**
+ * Picks a rich blue-family Oxford Bookworms cover tone for each story so the library shelf
+ * feels lively and distinct while staying unmistakably centered around vivid blue.
+ */
+fun oxfordBlueCoverForBook(levelNumber: Int, bookNumber: Int): Color {
+    val index = ((levelNumber - 1) * 2 + (bookNumber - 1)).coerceAtLeast(0) % OxfordBlueSpectrumCovers.size
+    return OxfordBlueSpectrumCovers[index]
+}
+
 @Immutable
 data class WellspokenExtendedColors(
     val borderSubtle: Color,
@@ -88,6 +105,8 @@ data class WellspokenExtendedColors(
     val plumContainer: Color,
     val indigo: Color,
     val indigoContainer: Color,
+    val ctaGradientStart: Color,
+    val ctaGradientEnd: Color,
     val bgGradientTop: Color,
     val bgGradientMid: Color,
     val bgGradientBottom: Color,
@@ -124,6 +143,8 @@ val LocalWellspokenColors = staticCompositionLocalOf {
         plumContainer = DeckPlumSoft,
         indigo = DeckIndigo,
         indigoContainer = DeckIndigoSoft,
+        ctaGradientStart = CtaBlueGradientStartLight,
+        ctaGradientEnd = CtaBlueGradientEndLight,
         bgGradientTop = VividBlueBgTop,
         bgGradientMid = VividBlueBgMid,
         bgGradientBottom = VividBlueBgBottom,
@@ -162,44 +183,65 @@ fun VividBlueBackdrop(
 ) {
     val extended = LocalWellspokenColors.current
     Box(
-        modifier = modifier.drawBehind {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = listOf(
-                        extended.bgGradientTop,
-                        extended.bgGradientMid,
-                        extended.bgGradientBottom
-                    ),
-                    start = Offset(0f, 0f),
-                    end = Offset(size.width * 0.45f, size.height)
+        modifier = modifier.drawWithCache {
+            val isDark = extended.isDark
+            if (isDark) {
+                val bgBrush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.00f to extended.bgGradientTop,
+                        0.45f to extended.bgGradientMid,
+                        1.00f to extended.bgGradientBottom
+                    )
                 )
-            )
-            // Luminous top-right cyan-blue atmosphere glow
-            drawCircle(
-                brush = Brush.radialGradient(
+                val glowCenter = Offset(size.width * 0.84f, size.height * 0.06f)
+                val glowRadius = size.maxDimension * 0.42f
+                val glowBrush = Brush.radialGradient(
                     colors = listOf(
-                        extended.bgGlowTop.copy(alpha = if (extended.isDark) 0.34f else 0.48f),
+                        extended.bgGlowTop.copy(alpha = 0.16f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * 0.88f, size.height * 0.12f),
-                    radius = size.maxDimension * 0.55f
-                ),
-                radius = size.maxDimension * 0.55f,
-                center = Offset(size.width * 0.88f, size.height * 0.12f)
-            )
-            // Deep royal bottom-left anchor glow
-            drawCircle(
-                brush = Brush.radialGradient(
+                    center = glowCenter,
+                    radius = glowRadius
+                )
+                onDrawBehind {
+                    drawRect(brush = bgBrush)
+                    drawCircle(brush = glowBrush, radius = glowRadius, center = glowCenter)
+                }
+            } else {
+                val baseBrush = Brush.verticalGradient(
+                    colorStops = arrayOf(
+                        0.00f to extended.bgGradientTop,
+                        0.28f to extended.bgGradientMid,
+                        1.00f to extended.bgGradientBottom
+                    )
+                )
+                // Whisper-soft ambient sapphire mist at the top-right corner (clean Mobbin depth)
+                val topHaloCenter = Offset(size.width * 0.88f, size.height * 0.03f)
+                val topHaloRadius = size.width * 0.72f
+                val topHaloBrush = Brush.radialGradient(
                     colors = listOf(
-                        extended.bgGlowBottom.copy(alpha = if (extended.isDark) 0.42f else 0.32f),
+                        extended.bgGlowTop.copy(alpha = 0.075f),
                         Color.Transparent
                     ),
-                    center = Offset(size.width * 0.12f, size.height * 0.88f),
-                    radius = size.maxDimension * 0.52f
-                ),
-                radius = size.maxDimension * 0.52f,
-                center = Offset(size.width * 0.12f, size.height * 0.88f)
-            )
+                    center = topHaloCenter,
+                    radius = topHaloRadius
+                )
+                val warmMistCenter = Offset(size.width * 0.12f, size.height * 0.06f)
+                val warmMistRadius = size.width * 0.56f
+                val warmMistBrush = Brush.radialGradient(
+                    colors = listOf(
+                        extended.oxfordCoverGoldWave.copy(alpha = 0.055f),
+                        Color.Transparent
+                    ),
+                    center = warmMistCenter,
+                    radius = warmMistRadius
+                )
+                onDrawBehind {
+                    drawRect(brush = baseBrush)
+                    drawCircle(brush = topHaloBrush, radius = topHaloRadius, center = topHaloCenter)
+                    drawCircle(brush = warmMistBrush, radius = warmMistRadius, center = warmMistCenter)
+                }
+            }
         },
         content = content
     )
@@ -236,6 +278,8 @@ fun WellspokenTheme(
             plumContainer = DeckPlumSoftDark,
             indigo = DeckIndigoDark,
             indigoContainer = DeckIndigoSoftDark,
+            ctaGradientStart = CtaBlueGradientStartDark,
+            ctaGradientEnd = CtaBlueGradientEndDark,
             bgGradientTop = SapphireBgTop,
             bgGradientMid = SapphireBgMid,
             bgGradientBottom = SapphireBgBottom,
@@ -271,6 +315,8 @@ fun WellspokenTheme(
             plumContainer = DeckPlumSoft,
             indigo = DeckIndigo,
             indigoContainer = DeckIndigoSoft,
+            ctaGradientStart = CtaBlueGradientStartLight,
+            ctaGradientEnd = CtaBlueGradientEndLight,
             bgGradientTop = VividBlueBgTop,
             bgGradientMid = VividBlueBgMid,
             bgGradientBottom = VividBlueBgBottom,

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Left filled book page -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M11.2,6.35C9.65,5.08 7.25,4.6 4.45,4.85C3.65,4.92 3,5.6 3,6.4V17.3C3,18.14 3.72,18.8 4.56,18.72C7.35,18.46 9.65,18.92 11.2,20.02V6.35Z" />
+    <!-- Right filled book page with crisp bookmark ribbon cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.8,6.35V20.02C14.35,18.92 16.65,18.46 19.44,18.72C20.28,18.8 21,18.14 21,17.3V6.4C21,5.6 20.35,4.92 19.55,4.85C16.75,4.6 14.35,5.08 12.8,6.35ZM15.2,5.3V11.3L16.65,10.25L18.1,11.3V5.3H15.2Z" />
+</vector>

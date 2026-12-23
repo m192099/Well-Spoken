@@ -12,7 +12,6 @@ import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +34,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -64,7 +63,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -76,6 +74,8 @@ import com.example.ui.StudySessionState
 import com.example.ui.components.AudioPillButton
 import com.example.ui.components.CelebrationConfettiOverlay
 import com.example.ui.components.EditorialPillTag
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
 import com.example.ui.theme.LocalWellspokenColors
 import com.example.ui.theme.VividBlueBackdrop
 
@@ -131,32 +131,40 @@ fun StudySessionScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    IconButton(
+                    Surface(
                         onClick = onClose,
-                        modifier = Modifier.testTag("close_study_session")
+                        shape = CircleShape,
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(0.9.dp, extended.borderSubtle),
+                        modifier = Modifier
+                            .size(48.dp)
+                            .testTag("close_study_session")
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Close,
-                            contentDescription = stringResource(R.string.cd_close_session),
-                            tint = Color.White
-                        )
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = stringResource(R.string.cd_close_session),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = session.title,
                             style = MaterialTheme.typography.titleSmall,
-                            color = Color.White
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                         Spacer(modifier = Modifier.height(6.dp))
                         LinearProgressIndicator(
                             progress = { animatedProgress },
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(7.dp)
+                                .height(6.dp)
                                 .clip(CircleShape),
-                            color = extended.gold,
-                            trackColor = Color.White.copy(alpha = 0.25f),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.7f),
                             strokeCap = StrokeCap.Round
                         )
                     }
@@ -168,8 +176,8 @@ fun StudySessionScreen(
                     }
                     EditorialPillTag(
                         text = phaseLabel,
-                        containerColor = Color.White.copy(alpha = 0.22f),
-                        contentColor = Color.White
+                        containerColor = MaterialTheme.colorScheme.primaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                     )
                 }
 
@@ -243,21 +251,12 @@ private fun FlashcardStep(
     val density = LocalDensity.current.density
     val extended = LocalWellspokenColors.current
 
-    val rotationY by animateFloatAsState(
-        targetValue = if (flipped) 180f else 0f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioLowBouncy,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "card_flip_rotation"
-    )
-
     Column(
         modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.SpaceBetween
     ) {
         AnimatedContent(
-            targetState = cardIndex,
+            targetState = card,
             transitionSpec = {
                 (slideInHorizontally { it / 3 } + fadeIn()) togetherWith
                     (slideOutHorizontally { -it / 3 } + fadeOut())
@@ -266,12 +265,21 @@ private fun FlashcardStep(
                 .fillMaxWidth()
                 .weight(1f),
             label = "flashcard_slide"
-        ) { _ ->
+        ) { targetCard ->
+            val cardFlippedForTarget = if (targetCard.id == card.id) flipped else false
+            val rotationY by animateFloatAsState(
+                targetValue = if (cardFlippedForTarget) 180f else 0f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioLowBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "card_flip_rotation_${targetCard.id}"
+            )
             Surface(
                 shape = RoundedCornerShape(28.dp),
                 color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, extended.borderSubtle),
-                tonalElevation = 2.dp,
+                border = BorderStroke(0.9.dp, extended.borderSubtle),
+                shadowElevation = if (extended.isDark) 0.dp else 4.dp,
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
@@ -306,7 +314,7 @@ private fun FlashcardStep(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             EditorialPillTag(
-                                text = card.partOfSpeech.uppercase(),
+                                text = targetCard.partOfSpeech.uppercase(),
                                 containerColor = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
@@ -322,7 +330,7 @@ private fun FlashcardStep(
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = card.term,
+                                text = targetCard.term,
                                 style = MaterialTheme.typography.displayMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 textAlign = TextAlign.Center
@@ -333,7 +341,7 @@ private fun FlashcardStep(
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
                             ) {
                                 Text(
-                                    text = card.phonetic,
+                                    text = targetCard.phonetic,
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.primary,
                                     textAlign = TextAlign.Center,
@@ -376,7 +384,7 @@ private fun FlashcardStep(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = card.term,
+                                text = targetCard.term,
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -388,7 +396,7 @@ private fun FlashcardStep(
                         }
 
                         Text(
-                            text = card.meaning,
+                            text = targetCard.meaning,
                             style = MaterialTheme.typography.titleLarge,
                             color = MaterialTheme.colorScheme.onSurface
                         )
@@ -410,18 +418,18 @@ private fun FlashcardStep(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                     IconButton(
-                                        onClick = { onSpeak(card.exampleSentence, false, "ex_${card.id}") },
+                                        onClick = { onSpeak(targetCard.exampleSentence, false, "ex_${targetCard.id}") },
                                         modifier = Modifier.testTag("play_example_audio")
                                     ) {
                                         Icon(
-                                            imageVector = Icons.Rounded.VolumeUp,
+                                            imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                                             contentDescription = stringResource(R.string.cd_play_audio),
                                             tint = MaterialTheme.colorScheme.primary
                                         )
                                     }
                                 }
                                 Text(
-                                    text = "\"${card.exampleSentence}\"",
+                                    text = "\"${targetCard.exampleSentence}\"",
                                     style = MaterialTheme.typography.bodyLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -437,11 +445,11 @@ private fun FlashcardStep(
                                 Text(
                                     text = "STORY SOURCE",
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = extended.gold
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = card.tip,
+                                    text = targetCard.tip,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -580,9 +588,11 @@ private fun SessionCompleteStep(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Image(
-                    painter = painterResource(R.drawable.img_lesson_celebration_1797463742920),
+                FastDrawableImage(
+                    drawableRes = R.drawable.img_lesson_celebration_1797463742920,
                     contentDescription = stringResource(R.string.cd_celebration_art),
+                    targetWidthPx = ImageDecodeBuckets.THUMB_WIDTH_PX,
+                    placeholderColor = MaterialTheme.colorScheme.primaryContainer,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(164.dp)
@@ -605,10 +615,10 @@ private fun SessionCompleteStep(
         Spacer(modifier = Modifier.height(16.dp))
         Button(
             onClick = onDone,
-            shape = RoundedCornerShape(18.dp),
+            shape = CircleShape,
             colors = ButtonDefaults.buttonColors(
-                containerColor = extended.gold,
-                contentColor = MaterialTheme.colorScheme.onSecondary
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
             ),
             modifier = Modifier
                 .fillMaxWidth()

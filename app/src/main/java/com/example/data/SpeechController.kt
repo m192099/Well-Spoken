@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.Locale
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class SpeechController(context: Context) {
 
@@ -23,9 +24,18 @@ class SpeechController(context: Context) {
     private val _activeUtteranceKey = MutableStateFlow<String?>(null)
     val activeUtteranceKey: StateFlow<String?> = _activeUtteranceKey.asStateFlow()
 
+    private val _activeSequenceKey = MutableStateFlow<String?>(null)
+    val activeSequenceKey: StateFlow<String?> = _activeSequenceKey.asStateFlow()
+
     private var currentAccent: SpeechAccent = SpeechAccent.US
     private var tts: TextToSpeech? = null
     private var usingDedicatedMaleVoice: Boolean = false
+
+    @Volatile
+    private var activeFinalUtteranceId: String? = null
+    @Volatile
+    private var activeTokenPrefix: String? = null
+    private val utteranceToUiKey = ConcurrentHashMap<String, String>()
 
     init {
         tts = TextToSpeech(context.applicationContext) { status ->
@@ -33,23 +43,49 @@ class SpeechController(context: Context) {
                 applyMaleVoiceForAccent(currentAccent)
                 tts?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {
-                        _isSpeaking.value = true
+                        val prefix = activeTokenPrefix
+                        if (utteranceId != null && prefix != null && utteranceId.startsWith(prefix)) {
+                            utteranceToUiKey[utteranceId]?.let { mappedKey ->
+                                _activeUtteranceKey.value = mappedKey
+                            }
+                            _isSpeaking.value = true
+                        } else if (utteranceId == null || utteranceId == activeFinalUtteranceId) {
+                            _isSpeaking.value = true
+                        }
                     }
 
                     override fun onDone(utteranceId: String?) {
-                        _isSpeaking.value = false
-                        _activeUtteranceKey.value = null
+                        if (utteranceId == activeFinalUtteranceId) {
+                            clearPlaybackState()
+                        }
                     }
 
                     @Deprecated("Deprecated in Java")
                     override fun onError(utteranceId: String?) {
-                        _isSpeaking.value = false
-                        _activeUtteranceKey.value = null
+                        val prefix = activeTokenPrefix
+                        if (utteranceId == activeFinalUtteranceId ||
+                            (utteranceId != null && prefix != null && utteranceId.startsWith(prefix))
+                        ) {
+                            clearPlaybackState()
+                        }
                     }
 
                     override fun onError(utteranceId: String?, errorCode: Int) {
-                        _isSpeaking.value = false
-                        _activeUtteranceKey.value = null
+                        val prefix = activeTokenPrefix
+                        if (utteranceId == activeFinalUtteranceId ||
+                            (utteranceId != null && prefix != null && utteranceId.startsWith(prefix))
+                        ) {
+                            clearPlaybackState()
+                        }
+                    }
+
+                    override fun onStop(utteranceId: String?, interrupted: Boolean) {
+                        val prefix = activeTokenPrefix
+                        if (utteranceId == activeFinalUtteranceId ||
+                            (utteranceId != null && prefix != null && utteranceId.startsWith(prefix))
+                        ) {
+                            clearPlaybackState()
+                        }
                     }
                 })
                 _isReady.value = true
@@ -58,6 +94,15 @@ class SpeechController(context: Context) {
                 _isReady.value = false
             }
         }
+    }
+
+    private fun clearPlaybackState() {
+        activeFinalUtteranceId = null
+        activeTokenPrefix = null
+        utteranceToUiKey.clear()
+        _isSpeaking.value = false
+        _activeUtteranceKey.value = null
+        _activeSequenceKey.value = null
     }
 
     fun setAccent(accent: SpeechAccent) {
@@ -113,7 +158,6 @@ class SpeechController(context: Context) {
             .lowercase(Locale.ROOT)
         val combined = "$name $features"
 
-        // Reject known female markers explicitly
         if (FEMALE_MARKERS.any { marker -> combined.contains(marker) }) {
             return -1
         }
@@ -126,15 +170,12 @@ class SpeechController(context: Context) {
         }
 
         var score = 100
-        // Strongly prefer matching US or UK accent
         if (voice.locale?.country.equals(targetCountry, ignoreCase = true)) {
             score += 50
         }
-        // Prefer offline / local voices so playback is instant with zero network latency
         if (!voice.isNetworkConnectionRequired) {
             score += 40
         }
-        // Prefer higher TTS quality ratings
         if (voice.quality >= Voice.QUALITY_HIGH) {
             score += 20
         } else if (voice.quality >= Voice.QUALITY_NORMAL) {
@@ -153,21 +194,114 @@ class SpeechController(context: Context) {
     fun speak(text: String, slow: Boolean = false, key: String? = null) {
         val cleanText = text.trim()
         if (cleanText.isEmpty() || !_isReady.value) return
+        val resolvedKey = key ?: cleanText
+        if (_isSpeaking.value && _activeUtteranceKey.value == resolvedKey && _activeSequenceKey.value == null) {
+            stop()
+            return
+        }
         val engine = tts ?: return
-        applyMaleVoiceForAccent(currentAccent)
-        engine.setSpeechRate(if (slow) 0.72f else 0.96f)
-        // Use natural warm pitch for native male voices, or deep male fallback pitch
-        // if the device only ships a default female voice.
+        engine.setSpeechRate(if (slow) SLOW_RATE else NORMAL_RATE)
         engine.setPitch(if (usingDedicatedMaleVoice) 0.94f else 0.72f)
-        _activeUtteranceKey.value = key ?: cleanText
-        val utteranceId = UUID.randomUUID().toString()
-        engine.speak(cleanText, TextToSpeech.QUEUE_FLUSH, null, utteranceId)
+
+        val chunks = splitIntoSafeChunks(cleanText, MAX_CHUNK_CHARS)
+        val token = UUID.randomUUID().toString()
+        val finalUtteranceId = "${token}_${chunks.lastIndex}"
+        utteranceToUiKey.clear()
+        activeTokenPrefix = "${token}_"
+        activeFinalUtteranceId = finalUtteranceId
+        _activeSequenceKey.value = null
+        _activeUtteranceKey.value = resolvedKey
+        _isSpeaking.value = true
+
+        chunks.forEachIndexed { index, chunk ->
+            val queueMode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            val chunkId = "${token}_$index"
+            utteranceToUiKey[chunkId] = resolvedKey
+            val result = engine.speak(chunk, queueMode, null, chunkId)
+            if (result == TextToSpeech.ERROR) {
+                clearPlaybackState()
+                return
+            }
+        }
+    }
+
+    /**
+     * Speaks a chapter paragraph-by-paragraph while updating [activeUtteranceKey] live as each
+     * paragraph begins, enabling smooth synchronized reading highlight across the chapter.
+     */
+    fun speakSequence(
+        sequenceKey: String,
+        segments: List<Pair<String, String>>,
+        slow: Boolean = false,
+        forceRestart: Boolean = false
+    ) {
+        val cleanSegments = segments.mapNotNull { (segKey, segText) ->
+            val trimmed = segText.trim()
+            if (trimmed.isEmpty()) null else segKey to trimmed
+        }
+        if (cleanSegments.isEmpty() || !_isReady.value) return
+        if (!forceRestart && _isSpeaking.value && _activeSequenceKey.value == sequenceKey) {
+            stop()
+            return
+        }
+        val engine = tts ?: return
+        engine.setSpeechRate(if (slow) SLOW_RATE else NORMAL_RATE)
+        engine.setPitch(if (usingDedicatedMaleVoice) 0.94f else 0.72f)
+
+        val token = UUID.randomUUID().toString()
+        utteranceToUiKey.clear()
+        activeTokenPrefix = "${token}_"
+        _activeSequenceKey.value = sequenceKey
+        _activeUtteranceKey.value = cleanSegments.first().first
+        _isSpeaking.value = true
+
+        val flattened = mutableListOf<Pair<String, String>>()
+        cleanSegments.forEach { (segKey, segText) ->
+            splitIntoSafeChunks(segText, MAX_CHUNK_CHARS).forEach { chunk ->
+                flattened.add(segKey to chunk)
+            }
+        }
+        val finalId = "${token}_${flattened.lastIndex}"
+        activeFinalUtteranceId = finalId
+
+        flattened.forEachIndexed { index, (segKey, chunk) ->
+            val queueMode = if (index == 0) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
+            val uttId = "${token}_$index"
+            utteranceToUiKey[uttId] = segKey
+            val result = engine.speak(chunk, queueMode, null, uttId)
+            if (result == TextToSpeech.ERROR) {
+                clearPlaybackState()
+                return
+            }
+        }
+    }
+
+    private fun splitIntoSafeChunks(text: String, maxChars: Int): List<String> {
+        if (text.length <= maxChars) return listOf(text)
+        val chunks = mutableListOf<String>()
+        var start = 0
+        while (start < text.length) {
+            val end = (start + maxChars).coerceAtMost(text.length)
+            if (end == text.length) {
+                chunks.add(text.substring(start).trim())
+                break
+            }
+            val periodSplit = text.lastIndexOf('.', end - 1).takeIf { it > start + maxChars / 2 }
+            val spaceSplit = text.lastIndexOf(' ', end - 1).takeIf { it > start }
+            val cutExclusive = when {
+                periodSplit != null -> (periodSplit + 1).coerceAtMost(text.length)
+                spaceSplit != null -> (spaceSplit + 1).coerceAtMost(text.length)
+                else -> end
+            }
+            chunks.add(text.substring(start, cutExclusive).trim())
+            start = cutExclusive
+        }
+        return chunks.filter { it.isNotEmpty() }
     }
 
     fun stop() {
         tts?.stop()
-        _isSpeaking.value = false
-        _activeUtteranceKey.value = null
+        clearPlaybackState()
     }
 
     fun shutdown() {
@@ -175,21 +309,21 @@ class SpeechController(context: Context) {
         tts?.shutdown()
         tts = null
         _isReady.value = false
-        _isSpeaking.value = false
-        _activeUtteranceKey.value = null
+        clearPlaybackState()
     }
 
     private companion object {
         const val TAG = "SpeechController"
+        const val MAX_CHUNK_CHARS = 3200
+        const val NORMAL_RATE = 0.96f
+        const val SLOW_RATE = 0.74f
 
-        // Known Google TTS / Android / Samsung male voice identifiers
         val MALE_MARKERS = listOf(
             "-tpd", "-iom", "-iob", "-iol", "-gbd", "-rjs", "-aud", "-aub",
             "gender=male", "voice_male", "daniel", "oliver", "arthur",
             "brian", "james", "david", "matthew", "george", "ryan", "chris"
         )
 
-        // Known Google TTS / Android female voice identifiers to skip
         val FEMALE_MARKERS = listOf(
             "female", "-sfg", "-tpc", "-tpf", "-iog", "-gba", "-gbc", "-gbg",
             "-fis", "samantha", "karen", "alice", "emma", "sarah", "victoria"

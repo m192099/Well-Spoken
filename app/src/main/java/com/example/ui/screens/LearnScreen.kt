@@ -1,10 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,32 +31,25 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Translate
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -62,35 +59,53 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.BookLibraryCatalog
-import com.example.model.BookLevelInfo
+import com.example.data.ChapterArtworkCatalog
 import com.example.model.GradedBook
 import com.example.ui.DashboardData
-import com.example.ui.components.DailyGoalRing
-import com.example.ui.components.EditorialPillTag
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
+import com.example.ui.components.preloadDrawable
 import com.example.ui.theme.LocalWellspokenColors
+import com.example.ui.theme.LoraBookFontFamily
+import com.example.ui.theme.oxfordBlueCoverForBook
 
 @Composable
 fun LearnScreen(
     data: DashboardData,
     selectedBookLevel: Int,
+    lastOpenedBookId: String?,
+    bookReadingSlides: Map<String, Int>,
     onSelectLevel: (Int) -> Unit,
     onOpenBook: (GradedBook) -> Unit,
     onOpenLevelsTab: () -> Unit,
     onOpenDashboardTab: () -> Unit
 ) {
     val extended = LocalWellspokenColors.current
-    val nextBook = remember(data.completedBookIds) {
-        BookLibraryCatalog.nextUnreadBook(data.completedBookIds)
+    val nextBook = remember(data.completedBookIds, lastOpenedBookId, bookReadingSlides) {
+        val lastOpened = lastOpenedBookId?.let { BookLibraryCatalog.getBook(it) }
+        val lastSavedSlide = lastOpened?.let { bookReadingSlides[it.id] ?: 0 } ?: 0
+        if (lastOpened != null && lastOpened.id !in data.completedBookIds && lastSavedSlide > 0) {
+            lastOpened
+        } else {
+            BookLibraryCatalog.nextUnreadBook(data.completedBookIds)
+        }
     }
-    val levelInfo = remember(selectedBookLevel) {
-        BookLibraryCatalog.getLevelInfo(selectedBookLevel)
+    val nextBookSavedSlide = remember(nextBook.id, nextBook.chapters.size, bookReadingSlides, data.completedBookIds) {
+        if (nextBook.id in data.completedBookIds) {
+            0
+        } else {
+            (bookReadingSlides[nextBook.id] ?: 0).coerceIn(0, nextBook.chapters.size)
+        }
     }
     val levelBooks = remember(selectedBookLevel) {
         BookLibraryCatalog.booksForLevel(selectedBookLevel)
     }
-    val levelCompletedCount = remember(selectedBookLevel, data.completedBookIds) {
-        BookLibraryCatalog.completedBooksInLevel(selectedBookLevel, data.completedBookIds)
+    val completedByLevel = remember(data.completedBookIds) {
+        BookLibraryCatalog.levels.associate { info ->
+            info.levelNumber to BookLibraryCatalog.completedBooksInLevel(info.levelNumber, data.completedBookIds)
+        }
     }
+    val levelCompletedCount = completedByLevel[selectedBookLevel] ?: 0
 
     val levelStripState = rememberLazyListState()
     LaunchedEffect(selectedBookLevel) {
@@ -104,35 +119,62 @@ fun LearnScreen(
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .widthIn(max = 720.dp),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .widthIn(max = 700.dp),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Top Greeting & Streak Header
+            // 1. Airy Mobbin Editorial Masthead
             item(key = "header") {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Surface(
+                            shape = RoundedCornerShape(13.dp),
+                            color = MaterialTheme.colorScheme.primary,
+                            shadowElevation = 3.dp,
+                            modifier = Modifier.size(40.dp)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .background(
+                                        Brush.linearGradient(
+                                            listOf(extended.ctaGradientStart, extended.ctaGradientEnd)
+                                        )
+                                    )
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_wellspoken_crest),
+                                    contentDescription = null,
+                                    tint = extended.oxfordCoverGoldWave,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+
                         Text(
                             text = stringResource(R.string.app_name),
-                            style = MaterialTheme.typography.headlineMedium,
-                            color = Color.White
-                        )
-                        Text(
-                            text = stringResource(R.string.library_subtitle),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = extended.onBackdropMuted
+                            style = MaterialTheme.typography.headlineSmall,
+                            fontSize = 23.sp,
+                            fontWeight = FontWeight.ExtraBold,
+                            letterSpacing = (-0.5).sp,
+                            color = MaterialTheme.colorScheme.onBackground
                         )
                     }
 
                     Surface(
                         onClick = onOpenDashboardTab,
                         shape = CircleShape,
-                        color = Color.White.copy(alpha = 0.2f),
-                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.35f)),
+                        color = MaterialTheme.colorScheme.surface,
+                        border = BorderStroke(0.9.dp, extended.borderSubtle),
+                        shadowElevation = 2.dp,
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("header_streak_pill")
@@ -143,671 +185,613 @@ fun LearnScreen(
                             horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.LocalFireDepartment,
+                                painter = painterResource(R.drawable.ic_streak_flame),
                                 contentDescription = stringResource(R.string.cd_streak_icon),
                                 tint = extended.gold,
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier.size(18.dp)
                             )
                             Text(
                                 text = "${data.effectiveStreak}d",
                                 style = MaterialTheme.typography.titleSmall.copy(fontFeatureSettings = "tnum"),
-                                color = Color.White
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
                 }
             }
 
-            // Continue Reading Hero Card with Daily Goal Ring
+            // 2. Full-Bleed Mobbin Flagship "Read Story Now" Feature Card
             item(key = "continue_hero") {
-                ContinueReadingHeroCard(
+                SimpleContinueHeroCard(
                     nextBook = nextBook,
-                    todayWords = data.todayWordsCount,
-                    dailyGoal = data.profile.dailyGoal,
-                    completedBooks = data.completedBooksCount,
+                    savedSlide = nextBookSavedSlide,
                     onOpenBook = { onOpenBook(nextBook) }
                 )
             }
 
-            // Quick Progress Summary Strip (clickable to Levels / Dashboard)
-            item(key = "quick_metrics") {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    LibraryMetricChip(
-                        value = "${data.completedBooksCount}/100",
-                        label = stringResource(R.string.metric_books_read),
-                        accent = MaterialTheme.colorScheme.primary,
-                        onClick = onOpenDashboardTab,
-                        modifier = Modifier.weight(1f),
-                        testTagName = "metric_books_chip"
-                    )
-                    LibraryMetricChip(
-                        value = "${data.unlockedWordsCount}/400",
-                        label = stringResource(R.string.metric_words_unlocked),
-                        accent = extended.mastery,
-                        onClick = onOpenDashboardTab,
-                        modifier = Modifier.weight(1f),
-                        testTagName = "metric_words_chip"
-                    )
-                    LibraryMetricChip(
-                        value = "${data.completedLevelsCount}/10",
-                        label = stringResource(R.string.metric_levels_done),
-                        accent = extended.gold,
-                        onClick = onOpenLevelsTab,
-                        modifier = Modifier.weight(1f),
-                        testTagName = "metric_levels_chip"
-                    )
-                }
-            }
-
-            // Level 1..10 Selector Header & Horizontal Strip
+            // 3. Simple, Minimal Level Selector Bar (zero clutter, zero extra map links)
             item(key = "level_selector") {
-                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = stringResource(R.string.library_choose_level),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = Color.White
-                        )
-                        Surface(
-                            onClick = onOpenLevelsTab,
-                            shape = CircleShape,
-                            color = Color.White.copy(alpha = 0.18f),
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("view_all_levels_button")
-                        ) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.library_view_map),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = Color.White
-                                )
-                            }
-                        }
-                    }
-
-                    LazyRow(
-                        state = levelStripState,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        items(BookLibraryCatalog.levels, key = { it.levelNumber }) { info ->
-                            val isSelected = info.levelNumber == selectedBookLevel
-                            val isLevelComplete = BookLibraryCatalog.completedBooksInLevel(
-                                info.levelNumber,
-                                data.completedBookIds
-                            ) == 10
-
-                            Surface(
-                                onClick = { onSelectLevel(info.levelNumber) },
-                                shape = CircleShape,
-                                color = if (isSelected) extended.gold else MaterialTheme.colorScheme.surface,
-                                border = BorderStroke(
-                                    width = if (isSelected) 2.dp else 1.dp,
-                                    color = if (isSelected) Color.White else extended.borderSubtle
-                                ),
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("level_pill_${info.levelNumber}")
-                            ) {
-                                Row(
-                                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                ) {
-                                    Text(
-                                        text = "Level ${info.levelNumber}",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                                        color = if (isSelected) {
-                                            MaterialTheme.colorScheme.onSecondary
-                                        } else {
-                                            MaterialTheme.colorScheme.onSurface
-                                        }
-                                    )
-                                    if (isLevelComplete) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.CheckCircle,
-                                            contentDescription = null,
-                                            tint = if (isSelected) MaterialTheme.colorScheme.onSecondary else extended.mastery,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Selected Level Info Banner
-            item(key = "level_banner_$selectedBookLevel") {
-                SelectedLevelInfoCard(
-                    levelInfo = levelInfo,
-                    completedBooks = levelCompletedCount
+                SimpleLevelSelectorBar(
+                    selectedBookLevel = selectedBookLevel,
+                    levelCompletedCount = levelCompletedCount,
+                    completedByLevel = completedByLevel,
+                    levelStripState = levelStripState,
+                    onSelectLevel = onSelectLevel
                 )
             }
 
-            // 10 Graded Story Cards for the Active Level
+            // 4. Airy, Hairline-Bordered Graded Story Cards
             items(levelBooks, key = { it.id }) { book ->
                 val isCompleted = book.id in data.completedBookIds
-                GradedBookCard(
+                val savedSlide = if (isCompleted) {
+                    0
+                } else {
+                    (bookReadingSlides[book.id] ?: 0).coerceIn(0, book.chapters.size)
+                }
+                SimpleStoryCard(
                     book = book,
                     isCompleted = isCompleted,
+                    savedSlide = savedSlide,
                     onClick = { onOpenBook(book) }
                 )
             }
 
             item(key = "bottom_spacer") {
-                Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(6.dp))
             }
         }
     }
 }
 
 @Composable
-private fun ContinueReadingHeroCard(
+private fun SimpleLevelSelectorBar(
+    selectedBookLevel: Int,
+    levelCompletedCount: Int,
+    completedByLevel: Map<Int, Int>,
+    levelStripState: androidx.compose.foundation.lazy.LazyListState,
+    onSelectLevel: (Int) -> Unit
+) {
+    val extended = LocalWellspokenColors.current
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Level $selectedBookLevel",
+                style = MaterialTheme.typography.titleLarge,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.ExtraBold,
+                letterSpacing = (-0.3).sp,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = "$levelCompletedCount/10 read",
+                style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = "tnum"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
+        LazyRow(
+            state = levelStripState,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            items(BookLibraryCatalog.levels, key = { it.levelNumber }) { info ->
+                val isSelected = info.levelNumber == selectedBookLevel
+                val isLevelComplete = (completedByLevel[info.levelNumber] ?: 0) == 10
+
+                val tileBg by animateColorAsState(
+                    targetValue = if (isSelected) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.surface
+                    },
+                    animationSpec = tween(180),
+                    label = "level_pill_bg_${info.levelNumber}"
+                )
+                val tileFg by animateColorAsState(
+                    targetValue = if (isSelected) {
+                        MaterialTheme.colorScheme.onPrimary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                    animationSpec = tween(180),
+                    label = "level_pill_fg_${info.levelNumber}"
+                )
+
+                Surface(
+                    onClick = { onSelectLevel(info.levelNumber) },
+                    shape = CircleShape,
+                    color = tileBg,
+                    shadowElevation = if (isSelected) 3.dp else 1.dp,
+                    border = if (isSelected) {
+                        null
+                    } else {
+                        BorderStroke(
+                            width = 0.9.dp,
+                            color = if (isLevelComplete) {
+                                extended.mastery.copy(alpha = 0.55f)
+                            } else {
+                                extended.borderSubtle
+                            }
+                        )
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag("level_pill_${info.levelNumber}")
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier.padding(
+                            horizontal = if (isSelected) 18.dp else 16.dp,
+                            vertical = 12.dp
+                        )
+                    ) {
+                        Text(
+                            text = if (isSelected) {
+                                "Level ${info.levelNumber}"
+                            } else {
+                                "${info.levelNumber}"
+                            },
+                            style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
+                            color = tileFg
+                        )
+                        if (isLevelComplete) {
+                            Box(
+                                modifier = Modifier
+                                    .size(7.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isSelected) extended.oxfordCoverGoldWave else extended.mastery)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SimpleContinueHeroCard(
     nextBook: GradedBook,
-    todayWords: Int,
-    dailyGoal: Int,
-    completedBooks: Int,
+    savedSlide: Int,
     onOpenBook: () -> Unit
 ) {
     val extended = LocalWellspokenColors.current
+    val context = LocalContext.current
+    val isInProgress = savedSlide in 1..nextBook.chapters.size
+    val heroArt = remember(nextBook.id, savedSlide) {
+        if (isInProgress) {
+            ChapterArtworkCatalog.artForChapter(nextBook, nextBook.chapters[savedSlide - 1])
+        } else {
+            ChapterArtworkCatalog.coverArtForBook(nextBook)
+        }
+    }
+
+    // Pre-warm exact reader cache bucket off main thread so opening the story is 0ms instant
+    LaunchedEffect(nextBook.id, savedSlide) {
+        if (isInProgress) {
+            preloadDrawable(
+                context = context,
+                drawableRes = heroArt.drawableRes,
+                targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX
+            )
+        } else {
+            preloadDrawable(
+                context = context,
+                drawableRes = heroArt.drawableRes,
+                targetWidthPx = ImageDecodeBuckets.STORY_FULL_WIDTH_PX
+            )
+            nextBook.chapters.firstOrNull()?.let { ch1 ->
+                val ch1Art = ChapterArtworkCatalog.artForChapter(nextBook, ch1)
+                preloadDrawable(
+                    context = context,
+                    drawableRes = ch1Art.drawableRes,
+                    targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX
+                )
+            }
+        }
+    }
+
+    val ctaInteraction = remember { MutableInteractionSource() }
+    val ctaPressed by ctaInteraction.collectIsPressedAsState()
+    val ctaScale by animateFloatAsState(
+        targetValue = if (ctaPressed) 0.98f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "hero_cta_scale"
+    )
+    val chapterProgress = if (isInProgress && nextBook.chapters.isNotEmpty()) {
+        (savedSlide.toFloat() / nextBook.chapters.size.toFloat()).coerceIn(0.08f, 1f)
+    } else {
+        0f
+    }
+    val scrimNavy = extended.oxfordCoverNavy
+    val ctaStart = extended.ctaGradientStart
+    val ctaEnd = extended.ctaGradientEnd
+
     Surface(
-        shape = RoundedCornerShape(28.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, extended.borderSubtle),
-        tonalElevation = 2.dp,
-        modifier = Modifier.fillMaxWidth()
+        onClick = onOpenBook,
+        interactionSource = ctaInteraction,
+        shape = RoundedCornerShape(30.dp),
+        color = scrimNavy,
+        border = BorderStroke(
+            width = 1.dp,
+            color = Color.White.copy(alpha = if (extended.isDark) 0.14f else 0.20f)
+        ),
+        shadowElevation = 14.dp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = ctaScale
+                scaleY = ctaScale
+            }
+            .testTag("continue_reading_button")
     ) {
-        Column {
+        // Unified Full-Bleed Poster Canvas (Mobbin flagship editorial feature card)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(386.dp)
+        ) {
+            FastDrawableImage(
+                drawableRes = heroArt.drawableRes,
+                contentDescription = heroArt.contentDescription,
+                targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX,
+                placeholderColor = scrimNavy,
+                contentScale = ContentScale.Crop,
+                alignment = Alignment.Center,
+                modifier = Modifier.fillMaxSize()
+            )
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .height(132.dp)
-            ) {
-                Image(
-                    painter = painterResource(R.drawable.img_daily_hero_1797463742084),
-                    contentDescription = stringResource(R.string.cd_hero_banner),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize()
-                )
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(
-                            Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Black.copy(alpha = 0.22f),
-                                    Color.Black.copy(alpha = 0.65f)
-                                )
+                    .fillMaxSize()
+                    .drawWithCache {
+                        val scrimBrush = Brush.verticalGradient(
+                            colorStops = arrayOf(
+                                0.00f to scrimNavy.copy(alpha = 0.24f),
+                                0.20f to Color.Transparent,
+                                0.42f to scrimNavy.copy(alpha = 0.36f),
+                                0.68f to scrimNavy.copy(alpha = 0.88f),
+                                1.00f to scrimNavy.copy(alpha = 0.98f)
                             )
                         )
-                )
-                Column(
-                    modifier = Modifier
-                        .align(Alignment.BottomStart)
-                        .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                        onDrawBehind { drawRect(brush = scrimBrush) }
+                    }
+            )
+
+            // Frosted Minimal Status Bar Top
+            Row(
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .fillMaxWidth()
+                    .padding(18.dp),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = 0.38f),
+                    border = BorderStroke(0.85.dp, Color.White.copy(alpha = 0.24f))
                 ) {
-                    EditorialPillTag(
-                        text = if (completedBooks == 0) {
-                            "START YOUR READING JOURNEY"
-                        } else {
-                            "UP NEXT · LEVEL ${nextBook.levelNumber} · BOOK ${nextBook.bookNumber}"
-                        },
-                        containerColor = extended.gold,
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
                     Text(
-                        text = nextBook.title,
-                        style = MaterialTheme.typography.headlineSmall,
+                        text = if (isInProgress) {
+                            "Continue · Ch $savedSlide"
+                        } else {
+                            "Level ${nextBook.levelNumber}"
+                        },
+                        style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.4.sp,
                         color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 7.dp)
+                    )
+                }
+
+                Surface(
+                    shape = CircleShape,
+                    color = Color.Black.copy(alpha = 0.36f),
+                    border = BorderStroke(0.85.dp, Color.White.copy(alpha = 0.20f))
+                ) {
+                    Text(
+                        text = "${nextBook.readingMinutes} min",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        fontWeight = FontWeight.SemiBold,
+                        color = Color.White.copy(alpha = 0.92f),
+                        modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
                     )
                 }
             }
 
-            Row(
+            // Clean Title + Teaser + Embedded Luminous Sapphire Pill CTA
+            Column(
                 modifier = Modifier
+                    .align(Alignment.BottomStart)
                     .fillMaxWidth()
-                    .padding(18.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    .padding(horizontal = 20.dp, vertical = 20.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                DailyGoalRing(
-                    current = todayWords,
-                    goal = dailyGoal,
-                    size = 76.dp
-                )
-
-                Column(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EditorialPillTag(
-                            text = nextBook.virtueTag,
-                            containerColor = extended.masteryContainer,
-                            contentColor = extended.mastery
-                        )
-                        EditorialPillTag(
-                            text = "+${nextBook.vocabulary.size} words",
-                            containerColor = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer
-                        )
-                    }
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = nextBook.title,
+                        fontFamily = LoraBookFontFamily,
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 30.sp,
+                        lineHeight = 35.sp,
+                        color = Color.White,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
                     Text(
                         text = nextBook.teaser,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        fontSize = 14.5.sp,
+                        lineHeight = 20.5.sp,
+                        color = Color.White.copy(alpha = 0.86f),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
 
-            Button(
-                onClick = onOpenBook,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = MaterialTheme.colorScheme.primary,
-                    contentColor = MaterialTheme.colorScheme.onPrimary
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(start = 18.dp, end = 18.dp, bottom = 18.dp)
-                    .heightIn(min = 52.dp)
-                    .testTag("continue_reading_button")
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.AutoStories,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = stringResource(R.string.library_read_now),
-                    style = MaterialTheme.typography.labelLarge
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Icon(
-                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun LibraryMetricChip(
-    value: String,
-    label: String,
-    accent: Color,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    testTagName: String
-) {
-    val extended = LocalWellspokenColors.current
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, extended.borderSubtle),
-        modifier = modifier
-            .heightIn(min = 66.dp)
-            .testTag(testTagName)
-    ) {
-        Column(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 12.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center
-        ) {
-            Text(
-                text = value,
-                style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = "tnum"),
-                color = accent,
-                fontWeight = FontWeight.Bold
-            )
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-    }
-}
-
-@Composable
-private fun SelectedLevelInfoCard(
-    levelInfo: BookLevelInfo,
-    completedBooks: Int
-) {
-    val extended = LocalWellspokenColors.current
-    val unlockedWords = completedBooks * 4
-
-    Surface(
-        shape = RoundedCornerShape(24.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, extended.borderSubtle),
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(18.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = levelInfo.stageName,
-                        style = MaterialTheme.typography.titleLarge,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = levelInfo.subtitle,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                if (isInProgress) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.5.dp)
+                            .clip(CircleShape)
+                            .background(Color.White.copy(alpha = 0.22f))
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(chapterProgress)
+                                .height(3.5.dp)
+                                .clip(CircleShape)
+                                .background(extended.oxfordCoverGoldWave)
+                        )
+                    }
                 }
-                Spacer(modifier = Modifier.width(8.dp))
-                EditorialPillTag(
-                    text = "${levelInfo.headwords} words",
-                    containerColor = extended.goldContainer,
-                    contentColor = extended.gold
-                )
-            }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "${levelInfo.cefrBand} · ${levelInfo.focusNote}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.weight(1f)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "$completedBooks/10 books · $unlockedWords/40 vocab",
-                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                    color = extended.mastery,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
+                Spacer(modifier = Modifier.height(2.dp))
 
-            LinearProgressIndicator(
-                progress = { (completedBooks / 10f).coerceIn(0f, 1f) },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(CircleShape),
-                color = extended.mastery,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant,
-                strokeCap = StrokeCap.Round
-            )
+                // Floating Luminous Imperial Sapphire Primary CTA Pill (Effortless Thumb Reach)
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = Color.Transparent,
+                    border = BorderStroke(1.dp, Color.White.copy(alpha = 0.26f)),
+                    shadowElevation = 6.dp,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 58.dp)
+                            .drawWithCache {
+                                val ctaBrush = Brush.horizontalGradient(
+                                    colorStops = arrayOf(
+                                        0.00f to ctaStart,
+                                        0.55f to ctaEnd,
+                                        1.00f to ctaStart
+                                    )
+                                )
+                                onDrawBehind { drawRect(brush = ctaBrush) }
+                            }
+                            .padding(horizontal = 20.dp, vertical = 14.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_read_book),
+                                contentDescription = null,
+                                tint = Color.White,
+                                modifier = Modifier.size(21.dp)
+                            )
+                            Text(
+                                text = if (isInProgress) {
+                                    "Continue Chapter $savedSlide"
+                                } else {
+                                    stringResource(R.string.library_read_now)
+                                },
+                                style = MaterialTheme.typography.titleMedium,
+                                fontSize = 16.5.sp,
+                                fontWeight = FontWeight.Bold,
+                                letterSpacing = 0.1.sp,
+                                color = Color.White
+                            )
+                        }
+
+                        Surface(
+                            shape = CircleShape,
+                            color = Color.White.copy(alpha = 0.18f),
+                            modifier = Modifier.size(34.dp)
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.ArrowForward,
+                                    contentDescription = null,
+                                    tint = Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun GradedBookCard(
+private fun SimpleStoryCard(
     book: GradedBook,
     isCompleted: Boolean,
+    savedSlide: Int,
     onClick: () -> Unit
 ) {
     val extended = LocalWellspokenColors.current
+    val isInProgress = !isCompleted && savedSlide in 1..book.chapters.size
     val coverArt = remember(book.id) {
-        com.example.data.ChapterArtworkCatalog.coverArtForBook(book)
+        ChapterArtworkCatalog.coverArtForBook(book)
+    }
+    val coverBlueTone = remember(book.levelNumber, book.bookNumber) {
+        oxfordBlueCoverForBook(book.levelNumber, book.bookNumber)
+    }
+
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val cardScale by animateFloatAsState(
+        targetValue = if (pressed) 0.985f else 1f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+        label = "book_card_scale"
+    )
+    val chapterProgress = if (isInProgress && book.chapters.isNotEmpty()) {
+        (savedSlide.toFloat() / book.chapters.size.toFloat()).coerceIn(0.12f, 1f)
+    } else {
+        0f
     }
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        interactionSource = interactionSource,
+        shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(
-            width = if (isCompleted) 1.5.dp else 1.dp,
-            color = if (isCompleted) extended.mastery.copy(alpha = 0.65f) else extended.borderSubtle
+            width = if (isCompleted) 1.1.dp else 0.9.dp,
+            color = when {
+                isCompleted -> extended.mastery.copy(alpha = 0.55f)
+                isInProgress -> MaterialTheme.colorScheme.primary.copy(alpha = 0.35f)
+                else -> extended.borderSubtle
+            }
         ),
-        tonalElevation = 1.dp,
+        shadowElevation = if (extended.isDark) 0.dp else 2.dp,
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = cardScale
+                scaleY = cardScale
+            }
             .testTag("book_card_${book.id}")
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(14.dp),
-            verticalAlignment = Alignment.Top,
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Miniature Oxford Bookworms Navy Cover Thumbnail
-            Surface(
-                shape = RoundedCornerShape(10.dp),
-                color = extended.oxfordCoverNavy,
-                shadowElevation = 3.dp,
-                border = BorderStroke(1.dp, extended.oxfordCoverGoldWave.copy(alpha = 0.45f)),
+            // Crisp Book-Ratio Watercolor Cover Thumbnail
+            Box(
                 modifier = Modifier
-                    .width(74.dp)
-                    .height(102.dp)
+                    .width(66.dp)
+                    .height(82.dp)
+                    .clip(RoundedCornerShape(14.dp))
             ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(start = 6.dp, end = 6.dp, top = 6.dp, bottom = 5.dp),
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    // Top mini stage & book number row
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = "STG ${book.levelNumber}",
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.sp,
-                                letterSpacing = 0.8.sp,
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = extended.oxfordCoverIvory,
-                            maxLines = 1
-                        )
-                        Text(
-                            text = "#%02d".format(book.bookNumber),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 8.5.sp,
-                                fontFeatureSettings = "tnum",
-                                fontWeight = FontWeight.Bold
-                            ),
-                            color = extended.oxfordCoverGoldWave,
-                            maxLines = 1
-                        )
-                    }
-
-                    // Thin white-framed watercolor plate
+                FastDrawableImage(
+                    drawableRes = coverArt.drawableRes,
+                    contentDescription = coverArt.contentDescription,
+                    targetWidthPx = ImageDecodeBuckets.THUMB_WIDTH_PX,
+                    placeholderColor = coverBlueTone,
+                    contentScale = ContentScale.Crop,
+                    alignment = Alignment.Center,
+                    modifier = Modifier.fillMaxSize()
+                )
+                if (isInProgress) {
                     Box(
                         modifier = Modifier
+                            .align(Alignment.BottomStart)
                             .fillMaxWidth()
-                            .weight(1f)
-                            .padding(vertical = 4.dp)
-                            .border(1.2.dp, Color.White, RoundedCornerShape(3.dp))
-                            .padding(1.2.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .height(3.dp)
+                            .background(Color.Black.copy(alpha = 0.35f))
                     ) {
-                        Image(
-                            painter = painterResource(coverArt.drawableRes),
-                            contentDescription = coverArt.contentDescription,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize()
-                        )
-                    }
-
-                    // Signature gold Oxford wavy band
-                    Canvas(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(7.dp)
-                    ) {
-                        val path = Path()
-                        val waves = 3
-                        val step = size.width / waves
-                        val midY = size.height / 2f
-                        val amp = size.height * 0.34f
-                        path.moveTo(0f, midY)
-                        for (i in 0 until waves) {
-                            val startX = i * step
-                            path.cubicTo(
-                                startX + step * 0.28f, midY - amp,
-                                startX + step * 0.72f, midY + amp,
-                                startX + step, midY
-                            )
-                        }
-                        drawPath(
-                            path = path,
-                            color = extended.oxfordCoverGoldWave,
-                            style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round)
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(chapterProgress)
+                                .height(3.dp)
+                                .background(extended.oxfordCoverGoldWave)
                         )
                     }
                 }
             }
 
+            // Clean, Simple Story Typography
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
+                if (isInProgress) {
+                    Text(
+                        text = "Chapter $savedSlide of ${book.chapters.size}",
+                        style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = extended.gold,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
                         text = book.title,
                         style = MaterialTheme.typography.titleMedium,
+                        fontSize = 16.5.sp,
                         fontWeight = FontWeight.Bold,
+                        letterSpacing = (-0.2).sp,
                         color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.weight(1f),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false)
                     )
                     if (isCompleted) {
-                        Spacer(modifier = Modifier.width(6.dp))
                         Icon(
                             imageVector = Icons.Rounded.CheckCircle,
                             contentDescription = stringResource(R.string.cd_book_completed),
                             tint = extended.mastery,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(17.dp)
                         )
                     }
-                }
-
-                // Virtue & Setting tags
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    EditorialPillTag(
-                        text = book.virtueTag,
-                        containerColor = extended.goldContainer,
-                        contentColor = extended.gold
-                    )
-                    EditorialPillTag(
-                        text = book.settingContext,
-                        containerColor = MaterialTheme.colorScheme.surfaceVariant,
-                        contentColor = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
                 }
 
                 Text(
                     text = book.teaser,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
+                    fontSize = 13.5.sp,
+                    lineHeight = 18.5.sp,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis
                 )
+            }
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Schedule,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "${book.chapters.size} ch · ${book.readingMinutes} min",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Translate,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                                modifier = Modifier.size(14.dp)
-                            )
-                            Text(
-                                text = "+${book.vocabulary.size} vocab · 3 Qs",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        Icon(
-                            imageVector = if (isCompleted) Icons.Rounded.AutoAwesome else Icons.Rounded.MenuBook,
-                            contentDescription = null,
-                            tint = if (isCompleted) extended.mastery else MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.size(15.dp)
-                        )
-                        Text(
-                            text = if (isCompleted) "Read Again" else "Read",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = if (isCompleted) extended.mastery else MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
+            Column(
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Text(
+                    text = "${book.readingMinutes}m",
+                    style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                    modifier = Modifier.size(20.dp)
+                )
             }
         }
     }

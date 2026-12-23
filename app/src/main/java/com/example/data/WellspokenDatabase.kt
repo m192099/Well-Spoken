@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 @Entity(tableName = "learning_profile")
 data class ProfileEntity(
     @PrimaryKey val id: Int = 1,
-    val dailyGoal: Int = 10,
+    val dailyGoal: Int = 8,
     val currentStreak: Int = 0,
     val lastStudyEpochDay: Long = 0L,
     val todayWordsCount: Int = 0,

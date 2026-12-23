@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,7 +22,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.annotation.DrawableRes
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.FormatSize
 import androidx.compose.material.icons.rounded.Lock
@@ -44,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -66,6 +63,8 @@ import com.example.model.TextSizeMode
 import com.example.model.ThemeMode
 import com.example.ui.DashboardData
 import com.example.ui.components.EditorialPillTag
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
 import com.example.ui.components.WeeklyRhythmChart
 import com.example.ui.theme.LocalWellspokenColors
 
@@ -93,6 +92,14 @@ fun ProfileScreen(
     val extended = LocalWellspokenColors.current
     val completedBooks = remember(data.completedBookIds) {
         BookLibraryCatalog.books.filter { it.id in data.completedBookIds }
+    }
+    val completedByLevel = remember(data.completedBookIds) {
+        BookLibraryCatalog.levels.associate { info ->
+            info.levelNumber to BookLibraryCatalog.completedBooksInLevel(info.levelNumber, data.completedBookIds)
+        }
+    }
+    val lockedBadgeFilter = remember {
+        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.18f) })
     }
     val badges = remember(data) {
         listOf(
@@ -149,19 +156,22 @@ fun ProfileScreen(
             // Top Studio Banner
             item(key = "dash_banner") {
                 Surface(
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(26.dp),
                     color = MaterialTheme.colorScheme.surface,
-                    border = BorderStroke(1.dp, extended.borderSubtle),
+                    border = BorderStroke(0.9.dp, extended.borderSubtle),
+                    shadowElevation = if (extended.isDark) 0.dp else 4.dp,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(140.dp)
+                            .height(144.dp)
                     ) {
-                        Image(
-                            painter = painterResource(R.drawable.img_studio_banner_1797463749481),
+                        FastDrawableImage(
+                            drawableRes = R.drawable.img_studio_banner_1797463749481,
                             contentDescription = stringResource(R.string.cd_studio_banner),
+                            targetWidthPx = ImageDecodeBuckets.BANNER_WIDTH_PX,
+                            placeholderColor = extended.oxfordCoverNavy,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize()
                         )
@@ -170,9 +180,10 @@ fun ProfileScreen(
                                 .fillMaxSize()
                                 .background(
                                     Brush.verticalGradient(
-                                        colors = listOf(
-                                            Color.Black.copy(alpha = 0.18f),
-                                            Color.Black.copy(alpha = 0.72f)
+                                        colorStops = arrayOf(
+                                            0.00f to Color.Transparent,
+                                            0.35f to extended.oxfordCoverNavy.copy(alpha = 0.28f),
+                                            1.00f to extended.oxfordCoverNavy.copy(alpha = 0.90f)
                                         )
                                     )
                                 )
@@ -180,17 +191,18 @@ fun ProfileScreen(
                         Column(
                             modifier = Modifier
                                 .align(Alignment.BottomStart)
-                                .padding(18.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                                .padding(20.dp),
+                            verticalArrangement = Arrangement.spacedBy(5.dp)
                         ) {
                             EditorialPillTag(
                                 text = stringResource(R.string.dashboard_kicker).uppercase(),
-                                containerColor = extended.gold,
-                                contentColor = MaterialTheme.colorScheme.onSecondary
+                                containerColor = Color.White.copy(alpha = 0.18f),
+                                contentColor = extended.oxfordCoverGoldWave
                             )
                             Text(
                                 text = stringResource(R.string.dashboard_title),
                                 style = MaterialTheme.typography.headlineMedium,
+                                fontWeight = FontWeight.ExtraBold,
                                 color = Color.White
                             )
                         }
@@ -211,8 +223,9 @@ fun ProfileScreen(
                             accent = MaterialTheme.colorScheme.primary,
                             modifier = Modifier.weight(1f)
                         )
+                        val totalWords = remember { BookLibraryCatalog.totalVocabCount() }
                         DashboardKpiCard(
-                            value = "${data.unlockedWordsCount}/400",
+                            value = "${data.unlockedWordsCount}/${"%,d".format(totalWords)}",
                             label = stringResource(R.string.metric_words_unlocked),
                             accent = extended.mastery,
                             modifier = Modifier.weight(1f)
@@ -262,10 +275,7 @@ fun ProfileScreen(
                         )
 
                         BookLibraryCatalog.levels.forEach { info ->
-                            val count = BookLibraryCatalog.completedBooksInLevel(
-                                info.levelNumber,
-                                data.completedBookIds
-                            )
+                            val count = completedByLevel[info.levelNumber] ?: 0
                             Surface(
                                 onClick = { onOpenLevelInLibrary(info.levelNumber) },
                                 shape = RoundedCornerShape(14.dp),
@@ -290,8 +300,12 @@ fun ProfileScreen(
                                             fontWeight = FontWeight.SemiBold,
                                             color = MaterialTheme.colorScheme.onSurface
                                         )
+                                        val levelUnlockedWords = BookLibraryCatalog.unlockedVocabCountInLevel(
+                                            info.levelNumber,
+                                            data.completedBookIds
+                                        )
                                         Text(
-                                            text = "$count/10 · ${count * 4}w",
+                                            text = "$count/10 · ${levelUnlockedWords}w",
                                             style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
                                             color = if (count == 10) extended.mastery else MaterialTheme.colorScheme.primary,
                                             fontWeight = FontWeight.Bold
@@ -368,9 +382,6 @@ fun ProfileScreen(
                                 horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
                                 pair.forEach { badge ->
-                                    val grayscaleFilter = remember {
-                                        ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0.18f) })
-                                    }
                                     Surface(
                                         shape = RoundedCornerShape(18.dp),
                                         color = if (badge.unlocked) {
@@ -404,14 +415,16 @@ fun ProfileScreen(
                                                         ),
                                                         modifier = Modifier.fillMaxSize()
                                                     ) {
-                                                        Image(
-                                                            painter = painterResource(badge.medallionRes),
+                                                        FastDrawableImage(
+                                                            drawableRes = badge.medallionRes,
                                                             contentDescription = badge.title,
+                                                            targetWidthPx = ImageDecodeBuckets.THUMB_WIDTH_PX,
+                                                            placeholderColor = MaterialTheme.colorScheme.surfaceVariant,
                                                             contentScale = ContentScale.Crop,
-                                                            colorFilter = if (badge.unlocked) null else grayscaleFilter,
+                                                            alpha = if (badge.unlocked) 1f else 0.48f,
+                                                            colorFilter = if (badge.unlocked) null else lockedBadgeFilter,
                                                             modifier = Modifier
                                                                 .fillMaxSize()
-                                                                .alpha(if (badge.unlocked) 1f else 0.48f)
                                                                 .clip(CircleShape)
                                                         )
                                                     }
@@ -508,7 +521,11 @@ fun ProfileScreen(
                                     .heightIn(min = 50.dp)
                                     .testTag("dash_start_first_book_button")
                             ) {
-                                Icon(Icons.Rounded.AutoStories, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_read_book),
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
                                 Spacer(modifier = Modifier.width(8.dp))
                                 Text(stringResource(R.string.dashboard_start_first_book_cta))
                             }
@@ -791,18 +808,25 @@ private fun DashboardKpiCard(
     Surface(
         shape = RoundedCornerShape(22.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, extended.borderSubtle),
+        border = BorderStroke(0.9.dp, extended.borderSubtle),
+        shadowElevation = if (extended.isDark) 0.dp else 2.dp,
         modifier = modifier
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
+            Box(
+                modifier = Modifier
+                    .size(width = 24.dp, height = 3.5.dp)
+                    .clip(CircleShape)
+                    .background(accent)
+            )
             Text(
                 text = value,
                 style = MaterialTheme.typography.headlineSmall.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Bold,
-                color = accent
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.onSurface
             )
             Text(
                 text = label,
@@ -825,8 +849,13 @@ private fun SettingsOptionPill(
     Surface(
         onClick = onClick,
         shape = RoundedCornerShape(14.dp),
-        color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
-        border = if (selected) null else BorderStroke(1.dp, extended.borderSubtle),
+        color = if (selected) {
+            MaterialTheme.colorScheme.primary
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+        },
+        shadowElevation = if (selected) 3.dp else 0.dp,
+        border = if (selected) null else BorderStroke(0.85.dp, extended.borderSubtle),
         modifier = modifier
             .heightIn(min = 48.dp)
             .testTag(testTagName)

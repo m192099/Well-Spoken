@@ -76,7 +76,7 @@ data class LessonDeck(
 )
 
 data class UserLearningProfile(
-    val dailyGoal: Int = 10,
+    val dailyGoal: Int = 8,
     val currentStreak: Int = 0,
     val lastStudyEpochDay: Long = 0L,
     val todayWordsCount: Int = 0,

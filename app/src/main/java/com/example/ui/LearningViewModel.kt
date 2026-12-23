@@ -15,6 +15,7 @@ import com.example.model.ThemeMode
 import com.example.model.UserLearningProfile
 import com.example.model.WordProgressRecord
 import com.example.model.WordStatus
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -23,6 +24,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -48,31 +50,33 @@ data class DashboardData(
             }
         }
 
-    val completedBookIds: Set<String>
-        get() = profile.completedLessonIds.filterTo(mutableSetOf()) { it.startsWith("book_") }
+    val completedBookIds: Set<String> = profile.completedLessonIds
+        .filterTo(HashSet()) { it.startsWith("book_") }
 
-    val completedBooksCount: Int
-        get() = completedBookIds.size
+    val completedBooksCount: Int = completedBookIds.size
 
-    val completedLevelsCount: Int
-        get() = BookLibraryCatalog.completedLevelsCount(completedBookIds)
+    val completedLevelsCount: Int = if (completedBookIds.isEmpty()) {
+        0
+    } else {
+        BookLibraryCatalog.completedLevelsCount(completedBookIds)
+    }
 
-    val unlockedVocabulary: List<BookVocabWord>
-        get() {
-            val bookmarkedIds = wordProgress.filterValues { it.bookmarked }.keys
-            return BookLibraryCatalog.unlockedVocabulary(completedBookIds, bookmarkedIds)
+    val unlockedVocabulary: List<BookVocabWord> = run {
+        val bookmarkedIds = wordProgress.filterValues { it.bookmarked }.keys
+        if (completedBookIds.isEmpty() && bookmarkedIds.isEmpty()) {
+            emptyList()
+        } else {
+            BookLibraryCatalog.unlockedVocabulary(completedBookIds, bookmarkedIds)
         }
+    }
 
-    val unlockedWordsCount: Int
-        get() = unlockedVocabulary.size
+    val unlockedWordsCount: Int = unlockedVocabulary.size
 
-    val masteredCount: Int
-        get() = wordProgress.values.count { it.resolvedStatus() == WordStatus.MASTERED } +
-            customWords.count { it.mastered }
+    val masteredCount: Int = wordProgress.values.count { it.resolvedStatus() == WordStatus.MASTERED } +
+        customWords.count { it.mastered }
 
-    val savedCount: Int
-        get() = wordProgress.values.count { it.bookmarked } +
-            customWords.count { it.bookmarked }
+    val savedCount: Int = wordProgress.values.count { it.bookmarked } +
+        customWords.count { it.bookmarked }
 }
 
 enum class BookReaderPhase {
@@ -86,6 +90,7 @@ data class BookReaderSessionState(
     val book: GradedBook,
     val phase: BookReaderPhase = BookReaderPhase.CHAPTERS,
     val chapterIndex: Int = 0,
+    val initialStorySlide: Int = 0,
     val questionIndex: Int = 0,
     val selectedOption: Int? = null,
     val correctCount: Int = 0,
@@ -144,6 +149,15 @@ class LearningViewModel(
     val textSizeMode: StateFlow<TextSizeMode> = preferencesRepository.textSizeMode
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), TextSizeMode.STANDARD)
 
+    val lastOpenedBookId: StateFlow<String?> = preferencesRepository.lastOpenedBookId
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), null)
+
+    val bookReadingSlides: StateFlow<Map<String, Int>> = preferencesRepository.bookReadingSlides
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), emptyMap())
+
+    val slowSpeechMode: StateFlow<Boolean> = preferencesRepository.slowSpeechMode
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), false)
+
     val dashboardData: StateFlow<DashboardData> = combine(
         repository.observeProfile(),
         repository.observeWordProgress(),
@@ -154,18 +168,27 @@ class LearningViewModel(
             wordProgress = progress,
             customWords = customWords
         )
-    }.stateIn(
+    }.flowOn(Dispatchers.Default).stateIn(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS),
         initialValue = DashboardData()
     )
 
     init {
+        // Pre-warm the 100-book / 1,200-word catalog off the UI thread so first screen stays 144Hz smooth
+        viewModelScope.launch(Dispatchers.Default) {
+            BookLibraryCatalog.allVocabulary
+        }
         viewModelScope.launch {
             speechAccent.collect { accent ->
                 speechController.setAccent(accent)
             }
         }
+    }
+
+    override fun onCleared() {
+        speechController.shutdown()
+        super.onCleared()
     }
 
     fun selectBookLevel(levelNumber: Int) {
@@ -208,16 +231,52 @@ class LearningViewModel(
         speechController.speak(text = text, slow = slow, key = key)
     }
 
+    fun speakSequence(
+        sequenceKey: String,
+        segments: List<Pair<String, String>>,
+        slow: Boolean = false,
+        forceRestart: Boolean = false
+    ) {
+        speechController.speakSequence(
+            sequenceKey = sequenceKey,
+            segments = segments,
+            slow = slow,
+            forceRestart = forceRestart
+        )
+    }
+
+    fun toggleSlowSpeechMode() {
+        val next = !slowSpeechMode.value
+        viewModelScope.launch {
+            preferencesRepository.setSlowSpeechMode(next)
+        }
+    }
+
+    fun stopAudio() {
+        speechController.stop()
+    }
+
     // --- Graded Storybook Reader ---
 
     fun openBook(book: GradedBook) {
         speechController.stop()
         _selectedBookLevel.value = book.levelNumber
+        val savedSlide = bookReadingSlides.value[book.id]
+            ?.coerceIn(0, book.chapters.size + 2)
+            ?: 0
+        val resolvedChapterIdx = if (savedSlide in 1..book.chapters.size) savedSlide - 1 else 0
         _bookReaderSession.value = BookReaderSessionState(
             book = book,
             phase = BookReaderPhase.CHAPTERS,
-            chapterIndex = 0
+            chapterIndex = resolvedChapterIdx,
+            initialStorySlide = savedSlide
         )
+    }
+
+    fun saveBookReadingSlide(bookId: String, slideIndex: Int) {
+        viewModelScope.launch {
+            preferencesRepository.saveBookReadingSlide(bookId = bookId, slideIndex = slideIndex)
+        }
     }
 
     fun closeBookReader() {
@@ -272,10 +331,7 @@ class LearningViewModel(
                 )
             }
             BookReaderPhase.QUESTIONS -> {
-                _bookReaderSession.value = current.copy(
-                    phase = BookReaderPhase.COMPLETE,
-                    selectedOption = null
-                )
+                recordBookCompletion(current.book, current.correctCount)
             }
             BookReaderPhase.COMPLETE -> Unit
         }
@@ -365,12 +421,14 @@ class LearningViewModel(
 
     private fun recordBookCompletion(book: GradedBook, correctCount: Int) {
         val current = _bookReaderSession.value ?: return
+        if (current.phase == BookReaderPhase.COMPLETE) return
         speechController.stop()
         _bookReaderSession.value = current.copy(
             phase = BookReaderPhase.COMPLETE,
             correctCount = correctCount
         )
         viewModelScope.launch {
+            preferencesRepository.clearBookReadingSlide(book.id)
             repository.recordStudyActivity(
                 wordsPracticedDelta = book.vocabulary.size,
                 completedLessonId = book.id
@@ -464,6 +522,7 @@ class LearningViewModel(
 
     fun markCurrentCard(mastered: Boolean) {
         val session = _studySession.value ?: return
+        if (session.phase == StudyPhase.COMPLETE) return
         val card = session.cards.getOrNull(session.cardIndex) ?: return
 
         viewModelScope.launch {

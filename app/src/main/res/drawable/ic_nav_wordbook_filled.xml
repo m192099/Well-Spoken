@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Left spine strip -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M6.8,2.9H7.9V21.1H6.8C5.47,21.1 4.4,20.03 4.4,18.7V5.3C4.4,3.97 5.47,2.9 6.8,2.9Z" />
+    <!-- Main lexicon cover with crisp bookmark cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M9.4,2.9H17.2C18.53,2.9 19.6,3.97 19.6,5.3V18.7C19.6,20.03 18.53,21.1 17.2,21.1H9.4V2.9ZM12.3,2.9V10.8L14.4,9.35L16.5,10.8V2.9H12.3Z" />
+</vector>

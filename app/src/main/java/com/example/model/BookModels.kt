@@ -26,11 +26,22 @@ data class BookVocabWord(
     val example: String
 )
 
+enum class ExerciseType {
+    STORY_CHECK,
+    TRUE_OR_FALSE,
+    FILL_IN_BLANK,
+    WORD_MATCH,
+    DIALOGUE_REPLY
+}
+
 data class BookQuestion(
     val prompt: String,
     val options: List<String>,
     val correctIndex: Int,
-    val explanation: String
+    val explanation: String,
+    val type: ExerciseType = ExerciseType.STORY_CHECK,
+    val contextLine: String? = null,
+    val focusWord: String? = null
 )
 
 data class GradedBook(

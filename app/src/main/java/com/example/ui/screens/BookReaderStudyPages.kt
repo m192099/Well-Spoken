@@ -2,9 +2,10 @@ package com.example.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,12 +18,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.BookmarkBorder
+import androidx.compose.material.icons.rounded.Cancel
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Verified
@@ -31,6 +35,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -42,17 +47,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,17 +66,21 @@ import com.example.R
 import com.example.data.BookLibraryCatalog
 import com.example.model.BookQuestion
 import com.example.model.BookVocabWord
+import com.example.model.ExerciseType
 import com.example.model.GradedBook
 import com.example.ui.DashboardData
 import com.example.ui.components.EditorialPillTag
+import com.example.ui.components.FastDrawableImage
+import com.example.ui.components.ImageDecodeBuckets
+import com.example.ui.theme.ElectricCyanPrimary
 import com.example.ui.theme.LocalWellspokenColors
 import com.example.ui.theme.LoraBookFontFamily
 import com.example.ui.theme.PlusJakartaFontFamily
 
 /**
- * Authentic Oxford Bookworms "Glossary" printed book page (modeled on Page 25 of the PDF)
- * with centered bold title, classic bold-headword definitions, quiet Listen/Bookmark controls,
- * and a calm colophon Moral Reflection note.
+ * Clean, effortless Key Words Glossary page:
+ * No complex phonetics, grammar jargon, or dense reading blocks — just bold Word,
+ * simple plain-English meaning, Listen audio button, and Bookmark toggle.
  */
 @Composable
 internal fun OxfordGlossaryPdfPage(
@@ -86,10 +96,10 @@ internal fun OxfordGlossaryPdfPage(
     val extended = LocalWellspokenColors.current
 
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(6.dp),
         color = extended.bookPaper,
         border = BorderStroke(0.75.dp, extended.bookPageRule.copy(alpha = 0.65f)),
-        shadowElevation = 3.dp,
+        shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("oxford_glossary_page")
@@ -97,48 +107,37 @@ internal fun OxfordGlossaryPdfPage(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             OxfordBookPageHeader(bookTitle = book.title, pageNumber = pageNumber)
 
-            Text(
-                text = stringResource(R.string.book_glossary_heading),
-                fontFamily = PlusJakartaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = (22f * textZoomScale).coerceAtMost(28f).sp,
-                color = extended.bookPaperInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            // Calm book-colophon Noble Character Reflection
             Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 4.dp),
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = "${stringResource(R.string.book_moral_heading)} · ${book.virtueTag}",
+                    text = stringResource(R.string.book_glossary_heading),
                     fontFamily = PlusJakartaFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
-                    color = MaterialTheme.colorScheme.primary
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (22f * textZoomScale).coerceAtMost(28f).sp,
+                    color = extended.bookPaperInk,
+                    textAlign = TextAlign.Center
                 )
                 Text(
-                    text = book.moralLesson,
-                    fontFamily = LoraBookFontFamily,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = (15f * textZoomScale).sp,
-                    lineHeight = (24f * textZoomScale).sp,
-                    color = extended.bookPaperInk
+                    text = "${book.vocabulary.size} key words · Tap the speaker to hear each word",
+                    fontFamily = PlusJakartaFontFamily,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 12.5.sp,
+                    color = extended.bookPaperMuted,
+                    textAlign = TextAlign.Center
                 )
             }
 
-            HorizontalDivider(thickness = 0.75.dp, color = extended.bookPageRule)
+            HorizontalDivider(thickness = 0.75.dp, color = extended.bookPageRule.copy(alpha = 0.7f))
 
-            // Classic Oxford Bookworms Glossary Entries (2-column on wide screens, 1 clean column on phone)
+            // Clean 1-column on phone, 2-column on wide screens — Word + simple meaning only
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val twoCol = maxWidth >= 560.dp && book.vocabulary.size >= 2
                 if (twoCol) {
@@ -150,10 +149,10 @@ internal fun OxfordGlossaryPdfPage(
                     ) {
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             book.vocabulary.subList(0, split).forEachIndexed { idx, vocab ->
-                                GlossaryDictionaryEntry(
+                                SimpleGlossaryRow(
                                     vocab = vocab,
                                     index = idx,
                                     textZoomScale = textZoomScale,
@@ -163,14 +162,21 @@ internal fun OxfordGlossaryPdfPage(
                                     onSpeak = onSpeak,
                                     onToggleBookmark = onToggleBookmark
                                 )
+                                if (idx < split - 1) {
+                                    HorizontalDivider(
+                                        thickness = 0.6.dp,
+                                        color = extended.bookPageRule.copy(alpha = 0.4f)
+                                    )
+                                }
                             }
                         }
                         Column(
                             modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(14.dp)
+                            verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
-                            book.vocabulary.subList(split, book.vocabulary.size).forEachIndexed { offset, vocab ->
-                                GlossaryDictionaryEntry(
+                            val rightList = book.vocabulary.subList(split, book.vocabulary.size)
+                            rightList.forEachIndexed { offset, vocab ->
+                                SimpleGlossaryRow(
                                     vocab = vocab,
                                     index = split + offset,
                                     textZoomScale = textZoomScale,
@@ -180,16 +186,22 @@ internal fun OxfordGlossaryPdfPage(
                                     onSpeak = onSpeak,
                                     onToggleBookmark = onToggleBookmark
                                 )
+                                if (offset < rightList.lastIndex) {
+                                    HorizontalDivider(
+                                        thickness = 0.6.dp,
+                                        color = extended.bookPageRule.copy(alpha = 0.4f)
+                                    )
+                                }
                             }
                         }
                     }
                 } else {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         book.vocabulary.forEachIndexed { idx, vocab ->
-                            GlossaryDictionaryEntry(
+                            SimpleGlossaryRow(
                                 vocab = vocab,
                                 index = idx,
                                 textZoomScale = textZoomScale,
@@ -199,6 +211,12 @@ internal fun OxfordGlossaryPdfPage(
                                 onSpeak = onSpeak,
                                 onToggleBookmark = onToggleBookmark
                             )
+                            if (idx < book.vocabulary.lastIndex) {
+                                HorizontalDivider(
+                                    thickness = 0.6.dp,
+                                    color = extended.bookPageRule.copy(alpha = 0.4f)
+                                )
+                            }
                         }
                     }
                 }
@@ -208,7 +226,7 @@ internal fun OxfordGlossaryPdfPage(
 }
 
 @Composable
-private fun GlossaryDictionaryEntry(
+private fun SimpleGlossaryRow(
     vocab: BookVocabWord,
     index: Int,
     textZoomScale: Float,
@@ -221,61 +239,56 @@ private fun GlossaryDictionaryEntry(
     val extended = LocalWellspokenColors.current
     val speakKey = "bv_${vocab.id}"
     val isPlaying = isSpeaking && activeUtteranceKey == speakKey
+    val cleanMeaning = remember(vocab.meaning) {
+        vocab.meaning.trim().replaceFirstChar { it.uppercase() }
+    }
 
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Top,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Column(
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier
+                .weight(1f)
+                .padding(end = 6.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             Text(
-                text = buildAnnotatedString {
-                    withStyle(
-                        SpanStyle(
-                            fontFamily = PlusJakartaFontFamily,
-                            fontWeight = FontWeight.Bold,
-                            color = extended.bookPaperInk
-                        )
-                    ) {
-                        append(vocab.word)
-                    }
-                    append("   ")
-                    withStyle(
-                        SpanStyle(
-                            fontFamily = LoraBookFontFamily,
-                            fontWeight = FontWeight.Normal,
-                            color = extended.bookPaperInk
-                        )
-                    ) {
-                        append(vocab.meaning)
-                    }
-                },
-                fontSize = (15.5f * textZoomScale).sp,
-                lineHeight = (24f * textZoomScale).sp
+                text = vocab.word.replaceFirstChar { it.uppercase() },
+                fontFamily = PlusJakartaFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = (16.5f * textZoomScale).sp,
+                lineHeight = (22f * textZoomScale).sp,
+                color = extended.bookPaperInk
             )
-
             Text(
-                text = "${vocab.phonetic} (${vocab.partOfSpeech}) · \"${vocab.example}\"",
+                text = cleanMeaning,
                 fontFamily = LoraBookFontFamily,
-                fontStyle = FontStyle.Italic,
-                fontSize = (13.5f * textZoomScale).sp,
-                lineHeight = (20f * textZoomScale).sp,
+                fontWeight = FontWeight.Normal,
+                fontSize = (14.5f * textZoomScale).sp,
+                lineHeight = (21f * textZoomScale).sp,
                 color = extended.bookPaperMuted
             )
         }
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton(
-                onClick = { onSpeak("${vocab.word}. ${vocab.example}", false, speakKey) },
+                onClick = { onSpeak(vocab.word, false, speakKey) },
                 modifier = Modifier.testTag("vocab_listen_$index")
             ) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
                     contentDescription = stringResource(R.string.study_listen),
-                    tint = if (isPlaying) extended.gold else MaterialTheme.colorScheme.primary,
+                    tint = if (isPlaying) {
+                        extended.gold
+                    } else if (extended.isDark) {
+                        ElectricCyanPrimary
+                    } else {
+                        MaterialTheme.colorScheme.primary
+                    },
                     modifier = Modifier.size(20.dp)
                 )
             }
@@ -295,9 +308,9 @@ private fun GlossaryDictionaryEntry(
 }
 
 /**
- * Authentic Oxford Bookworms "Exercises" printed book page (modeled on Page 23 of the PDF):
- * centered bold "Exercises" heading, "A  Checking your understanding", numbered questions
- * with clean tappable answer lines, and Finish Book CTA right at the bottom of the sheet.
+ * Multi-style Interactive Exercises page:
+ * Supports Story Check, True or False, Complete the Line (Fill in the Blank),
+ * Word Meaning (with audio), and Complete the Dialogue (speech bubble + audio).
  */
 @Composable
 internal fun OxfordExercisesPdfPage(
@@ -306,15 +319,29 @@ internal fun OxfordExercisesPdfPage(
     textZoomScale: Float,
     answeredOptions: Map<Int, Int>,
     onSelectOption: (Int, Int) -> Unit,
-    onCompleteBook: () -> Unit
+    onCompleteBook: () -> Unit,
+    isSpeaking: Boolean = false,
+    activeUtteranceKey: String? = null,
+    onSpeak: (String, Boolean, String) -> Unit = { _, _, _ -> }
 ) {
     val extended = LocalWellspokenColors.current
+    val totalCount = book.questions.size.coerceAtLeast(1)
+    val answeredCount = answeredOptions.size
+    val correctCount = remember(answeredOptions, book.questions) {
+        book.questions.indices.count { idx ->
+            answeredOptions[idx] == book.questions[idx].correctIndex
+        }
+    }
+    val progress by animateFloatAsState(
+        targetValue = answeredCount.toFloat() / totalCount.toFloat(),
+        label = "exercises_progress"
+    )
 
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(6.dp),
         color = extended.bookPaper,
         border = BorderStroke(0.75.dp, extended.bookPageRule.copy(alpha = 0.65f)),
-        shadowElevation = 3.dp,
+        shadowElevation = 2.dp,
         modifier = Modifier
             .fillMaxWidth()
             .testTag("oxford_exercises_page")
@@ -322,35 +349,44 @@ internal fun OxfordExercisesPdfPage(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+                .padding(horizontal = 20.dp, vertical = 20.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             OxfordBookPageHeader(bookTitle = book.title, pageNumber = pageNumber)
 
-            Text(
-                text = stringResource(R.string.book_exercises_heading),
-                fontFamily = PlusJakartaFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = (22f * textZoomScale).coerceAtMost(28f).sp,
-                color = extended.bookPaperInk,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
                 Text(
-                    text = stringResource(R.string.book_exercises_section_a),
+                    text = stringResource(R.string.book_exercises_heading),
                     fontFamily = PlusJakartaFontFamily,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = (15.5f * textZoomScale).sp,
-                    color = extended.bookPaperInk
+                    fontWeight = FontWeight.Bold,
+                    fontSize = (22f * textZoomScale).coerceAtMost(28f).sp,
+                    color = extended.bookPaperInk,
+                    textAlign = TextAlign.Center
                 )
                 Text(
-                    text = stringResource(R.string.book_exercises_section_hint),
-                    fontFamily = LoraBookFontFamily,
-                    fontStyle = FontStyle.Italic,
-                    fontSize = (14.5f * textZoomScale).sp,
-                    color = extended.bookPaperMuted
+                    text = "$answeredCount of $totalCount answered · $correctCount correct",
+                    fontFamily = PlusJakartaFontFamily,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 12.5.sp,
+                    color = if (answeredCount > 0 && correctCount == answeredCount) {
+                        extended.mastery
+                    } else {
+                        extended.bookPaperMuted
+                    }
+                )
+                LinearProgressIndicator(
+                    progress = { progress.coerceIn(0f, 1f) },
+                    color = if (answeredCount == totalCount) extended.mastery else MaterialTheme.colorScheme.primary,
+                    trackColor = extended.bookPageRule.copy(alpha = 0.4f),
+                    strokeCap = StrokeCap.Round,
+                    modifier = Modifier
+                        .fillMaxWidth(0.72f)
+                        .height(5.dp)
+                        .clip(CircleShape)
                 )
             }
 
@@ -360,7 +396,10 @@ internal fun OxfordExercisesPdfPage(
                     questionNumber = qIdx + 1,
                     textZoomScale = textZoomScale,
                     selectedOption = answeredOptions[qIdx],
-                    onSelectOption = { optIdx -> onSelectOption(qIdx, optIdx) }
+                    onSelectOption = { optIdx -> onSelectOption(qIdx, optIdx) },
+                    isSpeaking = isSpeaking,
+                    activeUtteranceKey = activeUtteranceKey,
+                    onSpeak = onSpeak
                 )
                 if (qIdx < book.questions.lastIndex) {
                     HorizontalDivider(
@@ -372,7 +411,7 @@ internal fun OxfordExercisesPdfPage(
 
             Spacer(modifier = Modifier.height(4.dp))
 
-            if (answeredOptions.size < book.questions.size) {
+            if (answeredCount < book.questions.size) {
                 Text(
                     text = stringResource(R.string.book_pdf_answer_all_hint),
                     fontFamily = LoraBookFontFamily,
@@ -384,7 +423,7 @@ internal fun OxfordExercisesPdfPage(
 
             Button(
                 onClick = onCompleteBook,
-                shape = RoundedCornerShape(10.dp),
+                shape = RoundedCornerShape(12.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = extended.oxfordCoverNavy,
                     contentColor = Color.White
@@ -422,21 +461,24 @@ internal fun OxfordSingleQuestionPdfPage(
     totalQuestions: Int,
     textZoomScale: Float,
     selectedOption: Int?,
-    onSelectOption: (Int) -> Unit
+    onSelectOption: (Int) -> Unit,
+    isSpeaking: Boolean = false,
+    activeUtteranceKey: String? = null,
+    onSpeak: (String, Boolean, String) -> Unit = { _, _, _ -> }
 ) {
     val extended = LocalWellspokenColors.current
 
     Surface(
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(6.dp),
         color = extended.bookPaper,
         border = BorderStroke(0.75.dp, extended.bookPageRule.copy(alpha = 0.65f)),
-        shadowElevation = 3.dp,
+        shadowElevation = 2.dp,
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 22.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             OxfordBookPageHeader(bookTitle = book.title, pageNumber = pageNumber)
@@ -456,7 +498,10 @@ internal fun OxfordSingleQuestionPdfPage(
                 questionNumber = questionNumber,
                 textZoomScale = textZoomScale,
                 selectedOption = selectedOption,
-                onSelectOption = onSelectOption
+                onSelectOption = onSelectOption,
+                isSpeaking = isSpeaking,
+                activeUtteranceKey = activeUtteranceKey,
+                onSpeak = onSpeak
             )
         }
     }
@@ -468,22 +513,493 @@ private fun OxfordQuestionBlock(
     questionNumber: Int,
     textZoomScale: Float,
     selectedOption: Int?,
-    onSelectOption: (Int) -> Unit
+    onSelectOption: (Int) -> Unit,
+    isSpeaking: Boolean,
+    activeUtteranceKey: String?,
+    onSpeak: (String, Boolean, String) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
+    val extended = LocalWellspokenColors.current
+    val accentPrimary = if (extended.isDark) ElectricCyanPrimary else MaterialTheme.colorScheme.primary
+
+    val (badgeLabel, badgeContainer, badgeContent) = when (question.type) {
+        ExerciseType.STORY_CHECK -> Triple(
+            "Story Check",
+            extended.bookPageNumFill,
+            accentPrimary
+        )
+        ExerciseType.TRUE_OR_FALSE -> Triple(
+            "True or False",
+            extended.gold.copy(alpha = 0.16f),
+            if (extended.isDark) extended.gold else Color(0xFF915F06)
+        )
+        ExerciseType.FILL_IN_BLANK -> Triple(
+            "Complete the Line",
+            extended.masteryContainer.copy(alpha = 0.72f),
+            extended.mastery
+        )
+        ExerciseType.WORD_MATCH -> Triple(
+            "Word Meaning",
+            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.75f),
+            MaterialTheme.colorScheme.onSecondaryContainer
+        )
+        ExerciseType.DIALOGUE_REPLY -> Triple(
+            "Complete the Dialogue",
+            MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
+            MaterialTheme.colorScheme.onPrimaryContainer
+        )
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        // Number + Exercise Style Badge
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = extended.bookPageNumFill,
+                border = BorderStroke(0.75.dp, extended.bookPageRule.copy(alpha = 0.7f))
+            ) {
+                Text(
+                    text = "$questionNumber",
+                    fontFamily = PlusJakartaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    color = extended.bookPaperInk,
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp)
+                )
+            }
+            Surface(
+                shape = RoundedCornerShape(999.dp),
+                color = badgeContainer
+            ) {
+                Text(
+                    text = badgeLabel,
+                    fontFamily = PlusJakartaFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 11.5.sp,
+                    color = badgeContent,
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                )
+            }
+        }
+
+        // Main Prompt
+        Text(
+            text = question.prompt,
+            fontFamily = LoraBookFontFamily,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (15.5f * textZoomScale).sp,
+            lineHeight = (23f * textZoomScale).sp,
+            color = extended.bookPaperInk
+        )
+
+        // Specialized interactive layout per ExerciseType
+        when (question.type) {
+            ExerciseType.TRUE_OR_FALSE -> {
+                question.contextLine?.let { statement ->
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = extended.bookPageNumFill.copy(alpha = 0.72f),
+                        border = BorderStroke(0.9.dp, extended.bookPageRule.copy(alpha = 0.65f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "\"$statement\"",
+                            fontFamily = LoraBookFontFamily,
+                            fontStyle = FontStyle.Italic,
+                            fontSize = (15f * textZoomScale).sp,
+                            lineHeight = (22.5f * textZoomScale).sp,
+                            color = extended.bookPaperInk,
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+                        )
+                    }
+                }
+
+                // 2-Column Tactile True / False Cards
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    question.options.take(2).forEachIndexed { idx, label ->
+                        val isSelected = selectedOption == idx
+                        val isCorrectChoice = idx == question.correctIndex
+                        val bgColor by animateColorAsState(
+                            targetValue = when {
+                                selectedOption == null -> extended.bookPageNumFill.copy(alpha = 0.45f)
+                                isCorrectChoice -> extended.masteryContainer.copy(alpha = 0.85f)
+                                isSelected -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                                else -> Color.Transparent
+                            },
+                            label = "tf_bg_${questionNumber}_$idx"
+                        )
+                        val borderColor by animateColorAsState(
+                            targetValue = when {
+                                selectedOption == null -> extended.bookPageRule.copy(alpha = 0.75f)
+                                isCorrectChoice -> extended.mastery
+                                isSelected -> MaterialTheme.colorScheme.error
+                                else -> extended.bookPageRule.copy(alpha = 0.3f)
+                            },
+                            label = "tf_border_${questionNumber}_$idx"
+                        )
+                        val iconTint = when {
+                            selectedOption != null && isCorrectChoice -> extended.mastery
+                            selectedOption != null && isSelected -> MaterialTheme.colorScheme.error
+                            idx == 0 -> extended.mastery
+                            else -> MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
+                        }
+
+                        Surface(
+                            onClick = {
+                                if (selectedOption == null) {
+                                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelectOption(idx)
+                                }
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            color = bgColor,
+                            border = BorderStroke(1.25.dp, borderColor),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 56.dp)
+                                .testTag("pdf_q_${questionNumber}_opt_$idx")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (idx == 0) Icons.Rounded.CheckCircle else Icons.Rounded.Cancel,
+                                    contentDescription = null,
+                                    tint = iconTint,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = label,
+                                    fontFamily = PlusJakartaFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = (15.5f * textZoomScale).sp,
+                                    color = extended.bookPaperInk
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            ExerciseType.FILL_IN_BLANK -> {
+                val sentence = question.contextLine.orEmpty()
+                val chosenWord = selectedOption?.let { question.options.getOrNull(it) }
+                val correctWord = question.options.getOrNull(question.correctIndex)
+                val fillSpeakKey = "ex_fill_$questionNumber"
+                val isFillPlaying = isSpeaking && activeUtteranceKey == fillSpeakKey
+
+                // Highlighted sentence box with live-filled blank slot
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = extended.bookPageNumFill.copy(alpha = 0.72f),
+                    border = BorderStroke(0.9.dp, extended.bookPageRule.copy(alpha = 0.65f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        val parts = sentence.split("______", limit = 2)
+                        val annotatedLine = buildAnnotatedString {
+                            append(parts.firstOrNull().orEmpty())
+                            if (parts.size > 1) {
+                                val slotText = chosenWord ?: "________"
+                                val slotColor = when {
+                                    selectedOption == null -> accentPrimary
+                                    selectedOption == question.correctIndex -> extended.mastery
+                                    else -> MaterialTheme.colorScheme.error
+                                }
+                                withStyle(
+                                    SpanStyle(
+                                        fontFamily = PlusJakartaFontFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        color = slotColor,
+                                        textDecoration = TextDecoration.Underline
+                                    )
+                                ) {
+                                    append(" $slotText ")
+                                }
+                                append(parts[1])
+                            }
+                        }
+                        Text(
+                            text = annotatedLine,
+                            fontFamily = LoraBookFontFamily,
+                            fontSize = (15.5f * textZoomScale).sp,
+                            lineHeight = (23.5f * textZoomScale).sp,
+                            color = extended.bookPaperInk,
+                            modifier = Modifier.weight(1f)
+                        )
+                        IconButton(
+                            onClick = {
+                                val spoken = if (selectedOption != null && correctWord != null) {
+                                    sentence.replace("______", correctWord)
+                                } else {
+                                    sentence.replace("______", "blank")
+                                }
+                                onSpeak(spoken, false, fillSpeakKey)
+                            }
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                contentDescription = stringResource(R.string.study_listen),
+                                tint = if (isFillPlaying) extended.gold else accentPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
+                }
+
+                // 2x2 Grid of Word Chips
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    question.options.chunked(2).forEachIndexed { rowIdx, rowOptions ->
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            rowOptions.forEachIndexed { colIdx, wordChoice ->
+                                val idx = rowIdx * 2 + colIdx
+                                val isSelected = selectedOption == idx
+                                val isCorrectChoice = idx == question.correctIndex
+                                val bgColor by animateColorAsState(
+                                    targetValue = when {
+                                        selectedOption == null -> extended.bookPaper
+                                        isCorrectChoice -> extended.masteryContainer.copy(alpha = 0.85f)
+                                        isSelected -> MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f)
+                                        else -> Color.Transparent
+                                    },
+                                    label = "fib_bg_${questionNumber}_$idx"
+                                )
+                                val borderColor by animateColorAsState(
+                                    targetValue = when {
+                                        selectedOption == null -> extended.bookPageRule.copy(alpha = 0.8f)
+                                        isCorrectChoice -> extended.mastery
+                                        isSelected -> MaterialTheme.colorScheme.error
+                                        else -> extended.bookPageRule.copy(alpha = 0.3f)
+                                    },
+                                    label = "fib_border_${questionNumber}_$idx"
+                                )
+                                Surface(
+                                    onClick = {
+                                        if (selectedOption == null) {
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                            onSelectOption(idx)
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = bgColor,
+                                    border = BorderStroke(1.1.dp, borderColor),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 50.dp)
+                                        .testTag("pdf_q_${questionNumber}_opt_$idx")
+                                ) {
+                                    Box(
+                                        contentAlignment = Alignment.Center,
+                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp)
+                                    ) {
+                                        Text(
+                                            text = wordChoice,
+                                            fontFamily = PlusJakartaFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = (15f * textZoomScale).sp,
+                                            color = extended.bookPaperInk,
+                                            textAlign = TextAlign.Center
+                                        )
+                                    }
+                                }
+                            }
+                            if (rowOptions.size == 1) {
+                                Spacer(modifier = Modifier.weight(1f))
+                            }
+                        }
+                    }
+                }
+            }
+
+            ExerciseType.WORD_MATCH -> {
+                val targetWord = question.focusWord.orEmpty()
+                val wordSpeakKey = "ex_word_$questionNumber"
+                val isWordPlaying = isSpeaking && activeUtteranceKey == wordSpeakKey
+
+                // Spotlight Word Banner with Listen button
+                if (targetWord.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(12.dp),
+                        color = extended.bookPageNumFill.copy(alpha = 0.82f),
+                        border = BorderStroke(1.dp, accentPrimary.copy(alpha = 0.35f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 16.dp, end = 6.dp, top = 8.dp, bottom = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Text(
+                                text = targetWord.replaceFirstChar { it.uppercase() },
+                                fontFamily = PlusJakartaFontFamily,
+                                fontWeight = FontWeight.ExtraBold,
+                                fontSize = (20f * textZoomScale).sp,
+                                color = accentPrimary
+                            )
+                            IconButton(
+                                onClick = { onSpeak(targetWord, false, wordSpeakKey) }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = stringResource(R.string.study_listen),
+                                    tint = if (isWordPlaying) extended.gold else accentPrimary,
+                                    modifier = Modifier.size(22.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                StandardOptionRows(
+                    question = question,
+                    questionNumber = questionNumber,
+                    textZoomScale = textZoomScale,
+                    selectedOption = selectedOption,
+                    onSelectOption = { idx ->
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelectOption(idx)
+                    }
+                )
+            }
+
+            ExerciseType.DIALOGUE_REPLY -> {
+                val spokenPrompt = question.contextLine.orEmpty()
+                val dialogSpeakKey = "ex_dialog_$questionNumber"
+                val isDialogPlaying = isSpeaking && activeUtteranceKey == dialogSpeakKey
+
+                // Conversational Speech Bubble Card with Listen button
+                if (spokenPrompt.isNotBlank()) {
+                    Surface(
+                        shape = RoundedCornerShape(
+                            topStart = 14.dp,
+                            topEnd = 14.dp,
+                            bottomEnd = 14.dp,
+                            bottomStart = 4.dp
+                        ),
+                        color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.42f),
+                        border = BorderStroke(1.dp, accentPrimary.copy(alpha = 0.32f)),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(start = 14.dp, end = 6.dp, top = 10.dp, bottom = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Chat,
+                                contentDescription = null,
+                                tint = accentPrimary,
+                                modifier = Modifier.size(20.dp)
+                            )
+                            Text(
+                                text = spokenPrompt,
+                                fontFamily = LoraBookFontFamily,
+                                fontStyle = FontStyle.Italic,
+                                fontSize = (15f * textZoomScale).sp,
+                                lineHeight = (22f * textZoomScale).sp,
+                                color = extended.bookPaperInk,
+                                modifier = Modifier.weight(1f)
+                            )
+                            IconButton(
+                                onClick = {
+                                    onSpeak(spokenPrompt.replace("\"", ""), false, dialogSpeakKey)
+                                }
+                            ) {
+                                Icon(
+                                    imageVector = Icons.AutoMirrored.Rounded.VolumeUp,
+                                    contentDescription = stringResource(R.string.study_listen),
+                                    tint = if (isDialogPlaying) extended.gold else accentPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                StandardOptionRows(
+                    question = question,
+                    questionNumber = questionNumber,
+                    textZoomScale = textZoomScale,
+                    selectedOption = selectedOption,
+                    onSelectOption = { idx ->
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelectOption(idx)
+                    }
+                )
+            }
+
+            ExerciseType.STORY_CHECK -> {
+                StandardOptionRows(
+                    question = question,
+                    questionNumber = questionNumber,
+                    textZoomScale = textZoomScale,
+                    selectedOption = selectedOption,
+                    onSelectOption = { idx ->
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onSelectOption(idx)
+                    }
+                )
+            }
+        }
+
+        AnimatedVisibility(visible = selectedOption != null) {
+            val isCorrect = selectedOption == question.correctIndex
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = if (isCorrect) {
+                    extended.masteryContainer.copy(alpha = 0.45f)
+                } else {
+                    MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f)
+                },
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(
+                    text = "${if (isCorrect) stringResource(R.string.study_quiz_correct) else stringResource(R.string.book_question_review_answer)} ${question.explanation}",
+                    fontFamily = LoraBookFontFamily,
+                    fontStyle = FontStyle.Italic,
+                    fontSize = (13.8f * textZoomScale).sp,
+                    lineHeight = (20.5f * textZoomScale).sp,
+                    color = if (isCorrect) extended.mastery else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun StandardOptionRows(
+    question: BookQuestion,
+    questionNumber: Int,
+    textZoomScale: Float,
+    selectedOption: Int?,
+    onSelectOption: (Int) -> Unit
+) {
     val extended = LocalWellspokenColors.current
     val letters = listOf("a", "b", "c", "d")
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            text = "$questionNumber   ${question.prompt}",
-            fontFamily = LoraBookFontFamily,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = (16f * textZoomScale).sp,
-            lineHeight = (24f * textZoomScale).sp,
-            color = extended.bookPaperInk
-        )
-
         question.options.forEachIndexed { idx, option ->
             val isSelected = selectedOption == idx
             val isCorrectChoice = idx == question.correctIndex
@@ -509,11 +1025,10 @@ private fun OxfordQuestionBlock(
             Surface(
                 onClick = {
                     if (selectedOption == null) {
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         onSelectOption(idx)
                     }
                 },
-                shape = RoundedCornerShape(6.dp),
+                shape = RoundedCornerShape(8.dp),
                 color = bgColor,
                 border = BorderStroke(1.dp, borderColor),
                 modifier = Modifier
@@ -545,19 +1060,6 @@ private fun OxfordQuestionBlock(
                     }
                 }
             }
-        }
-
-        AnimatedVisibility(visible = selectedOption != null) {
-            val isCorrect = selectedOption == question.correctIndex
-            Text(
-                text = "${if (isCorrect) stringResource(R.string.study_quiz_correct) else stringResource(R.string.book_question_review_answer)} ${question.explanation}",
-                fontFamily = LoraBookFontFamily,
-                fontStyle = FontStyle.Italic,
-                fontSize = (14f * textZoomScale).sp,
-                lineHeight = (21f * textZoomScale).sp,
-                color = if (isCorrect) extended.mastery else MaterialTheme.colorScheme.error,
-                modifier = Modifier.padding(top = 4.dp)
-            )
         }
     }
 }
@@ -598,9 +1100,11 @@ internal fun BookCompleteStep(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(14.dp)
             ) {
-                Image(
-                    painter = painterResource(R.drawable.img_lesson_celebration_1797463742920),
+                FastDrawableImage(
+                    drawableRes = R.drawable.img_lesson_celebration_1797463742920,
                     contentDescription = stringResource(R.string.cd_celebration_art),
+                    targetWidthPx = ImageDecodeBuckets.THUMB_WIDTH_PX,
+                    placeholderColor = extended.bookPageNumFill,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .size(156.dp)

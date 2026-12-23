@@ -137,6 +137,16 @@ object BookLibraryCatalog {
     fun completedBooksInLevel(levelNumber: Int, completedBookIds: Set<String>): Int =
         booksForLevel(levelNumber).count { it.id in completedBookIds }
 
+    fun totalVocabCount(): Int = allVocabulary.size
+
+    fun vocabCountForLevel(levelNumber: Int): Int =
+        booksForLevel(levelNumber).sumOf { it.vocabulary.size }
+
+    fun unlockedVocabCountInLevel(levelNumber: Int, completedBookIds: Set<String>): Int =
+        booksForLevel(levelNumber)
+            .filter { it.id in completedBookIds }
+            .sumOf { it.vocabulary.size }
+
     fun completedLevelsCount(completedBookIds: Set<String>): Int =
         levels.count { info ->
             val levelBooks = booksForLevel(info.levelNumber)

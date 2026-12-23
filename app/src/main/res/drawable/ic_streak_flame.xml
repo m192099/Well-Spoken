@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Clean geometric streak flame with crisp inner highlight cutout -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M12.65,2.5C12.2,2.1 11.5,2.45 11.55,3.05C11.82,6.05 9.8,7.95 8.15,9.75C6.35,11.7 5.2,13.6 5.2,15.95C5.2,19.72 8.24,22.25 12,22.25C15.76,22.25 18.8,19.72 18.8,15.95C18.8,11.2 16.2,5.65 12.65,2.5ZM12.15,19.65C10.55,19.65 9.35,18.45 9.35,16.85C9.35,15.35 10.35,14.15 11.75,12.95C12.05,12.7 12.5,12.92 12.48,13.3C12.42,14.55 13.45,15.15 14.05,15.85C14.55,16.45 14.75,17.05 14.65,17.75C14.45,18.85 13.4,19.65 12.15,19.65Z" />
+</vector>

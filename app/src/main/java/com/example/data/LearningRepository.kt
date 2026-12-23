@@ -68,7 +68,7 @@ class LearningRepository(private val dao: WellspokenDao) {
         }
 
     suspend fun updateDailyGoal(goal: Int) {
-        val safeGoal = if (goal in ALLOWED_GOALS) goal else 10
+        val safeGoal = if (goal in ALLOWED_GOALS) goal else 8
         val current = dao.getProfileOnce() ?: ProfileEntity(todayEpochDay = currentEpochDay())
         dao.upsertProfile(current.copy(dailyGoal = safeGoal))
     }
@@ -191,7 +191,7 @@ class LearningRepository(private val dao: WellspokenDao) {
     }
 
     companion object {
-        private val ALLOWED_GOALS = setOf(5, 10, 20)
+        private val ALLOWED_GOALS = setOf(4, 8, 12, 20)
         private const val MILLIS_PER_DAY = 86_400_000L
 
         fun currentEpochDay(): Long {

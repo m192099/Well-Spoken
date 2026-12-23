@@ -4,12 +4,21 @@
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
-    <!-- Outer compass ring -->
+    <!-- Crisp outer compass circle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.85"
+        android:pathData="M12,3.15A8.85,8.85 0 1,0 12,20.85A8.85,8.85 0 1,0 12,3.15Z" />
+    <!-- Balanced heritage compass needle -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.75"
+        android:strokeLineJoin="round"
+        android:pathData="M15.65,8.35L13.7,13.7L8.35,15.65L10.3,10.3L15.65,8.35Z" />
+    <!-- Subtle center pivot -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M12,2.2C6.59,2.2 2.2,6.59 2.2,12C2.2,17.41 6.59,21.8 12,21.8C17.41,21.8 21.8,17.41 21.8,12C21.8,6.59 17.41,2.2 12,2.2ZM12,4.2C16.31,4.2 19.8,7.69 19.8,12C19.8,16.31 16.31,19.8 12,19.8C7.69,19.8 4.2,16.31 4.2,12C4.2,7.69 7.69,4.2 12,4.2Z" />
-    <!-- Heritage compass needle star -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M16.4,7.6L13.7,13.7L7.6,16.4L10.3,10.3L16.4,7.6ZM12,11.1A0.9,0.9 0 1,0 12,12.9A0.9,0.9 0 1,0 12,11.1Z" />
+        android:pathData="M12,11.15A0.85,0.85 0 1,0 12,12.85A0.85,0.85 0 1,0 12,11.15Z" />
 </vector>

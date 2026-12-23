@@ -6,34 +6,40 @@ import com.example.model.GradedBook
 internal object BookCatalogLevels3To4 {
 
     val books: List<GradedBook> = listOf(
-        // ==================== LEVEL 3 (600 Headwords — 6 Simple Chapters Each) ====================
+        // ==================== LEVEL 3 (Simple Everyday English — 6 Short Chapters Each) ====================
         createBook(
             level = 3, number = 1,
             title = "The Ticket in the Coat",
             setting = "Intercity Train Station",
             virtue = "Honesty",
-            teaser = "A young traveler buys a secondhand winter coat—and discovers a folded envelope sewn into the lining.",
+            teaser = "Sami buys a used winter coat and finds a hidden envelope sewn inside the lining.",
             chapters = listOf(
                 "A Warm Winter Coat" to
-                    "Winter arrived early in the northern town, so Sami stepped into the charity shop looking for a warm wool coat.\n" +
-                    "\"Assalamu Alaikum, Auntie! This gray coat fits me perfectly,\" Sami smiled. \"Wa Alaikum Assalam! May it keep you warm all winter,\" she replied.",
+                    "Winter came early to the cold town. Sami went into a small charity shop to buy a warm wool coat.\n" +
+                    "He tried on a nice gray coat and smiled. \"Assalamu Alaikum, Auntie! This coat fits me well.\"\n" +
+                    "\"Wa Alaikum Assalam!\" she said kindly. \"I hope it keeps you warm all winter.\"",
                 "Something in the Lining" to
-                    "Later on the breezy train platform, Sami reached deep into the inner pocket.\n" +
-                    "His fingers brushed a crisp paper envelope tucked inside an open seam beneath the smooth lining!",
+                    "Later, Sami stood on the windy train platform. He put his cold hand deep into the inner pocket.\n" +
+                    "His fingers felt a small open seam in the cloth lining.\n" +
+                    "Sami reached in slowly and felt a flat paper envelope hidden inside the coat!",
                 "The Name on the Envelope" to
-                    "Sami pulled the envelope out gently. Inside lay a return rail pass and three crisp bills—enough savings for a year of university books!\n" +
-                    "Neat ink on the front read: 'For Grandfather Kareem—Spring Visit.'",
+                    "Sami pulled the envelope out with care. Inside, he found a train ticket and three clean bills.\n" +
+                    "It was enough savings to buy books for a whole year!\n" +
+                    "Neat writing on the front said: \"For Grandfather Kareem. Spring Visit.\"",
                 "Missing the Train" to
-                    "\"Whoa, Sami! You paid for the coat fair and square—keep it!\" whispered his friend Rami. \"Our train leaves in ten minutes!\"\n" +
-                    "\"No, Rami, that is someone's family savings,\" Sami said calmly. \"I will catch the evening train—right now I am going back to the shop!\"",
+                    "His friend Rami saw the money and whispered, \"You paid for that coat, Sami! Keep it. Our train leaves in ten minutes!\"\n" +
+                    "Sami shook his head calmly. \"No, Rami. This is a family's savings.\"\n" +
+                    "\"I will take the next train. Right now I am going back to the shop.\"",
                 "Checking the Donation Log" to
-                    "Back at the counter, Sami laid the envelope down. \"Auntie, I found this sewn inside the coat's lining.\"\n" +
-                    "The manager gasped and checked her log. \"SubhanAllah! Sister Nadia donated this coat yesterday—let me call her family right now!\"",
+                    "Sami walked back to the shop counter and put the envelope down.\n" +
+                    "\"Auntie, I found this hidden inside the lining of the gray coat,\" he said.\n" +
+                    "The manager gasped and opened her donation book. \"SubhanAllah! Sister Nadia gave us this coat yesterday. I will call her family right now!\"",
                 "A Joyful Reunion" to
-                    "An hour later, a beaming father hurried in. \"Assalamu Alaikum! My daughter accidentally donated my coat with our grandfather's savings inside!\"\n" +
-                    "\"Alhamdulillah everything is safe, Uncle,\" Sami smiled. \"JazakAllahu khayran—your honesty saved my father's spring reunion!\""
+                    "One hour later, a happy father hurried into the shop. \"Assalamu Alaikum! My daughter gave away my coat by mistake.\"\n" +
+                    "\"Alhamdulillah, everything is safe, Uncle,\" Sami smiled.\n" +
+                    "\"JazakAllahu khayran!\" the father cheered. \"Your honesty saved my father's spring reunion!\""
             ),
-            moral = "True provision is pure; returning lost property brings joy to others and peace to your soul.",
+            moral = "Returning lost things brings joy to others and peace to your own heart.",
             vocab = listOf(
                 VocabSpec("lining", "/ˈlaɪ.nɪŋ/", "noun", "The smooth inner cloth sewn inside a coat.", "The envelope had slipped beneath the coat's lining."),
                 VocabSpec("seam", "/siːm/", "noun", "The line where two pieces of cloth are sewn together.", "He noticed a small open seam inside the pocket."),
@@ -51,28 +57,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Whispering Well",
             setting = "Desert Oasis",
             virtue = "Cleanliness of Water",
-            teaser = "Why did the village well suddenly turn cloudy, and who solved the quiet mystery before dusk?",
+            teaser = "Why did the village well turn cloudy, and how did Nadia solve the problem before night?",
             chapters = listOf(
                 "Water of the Oasis" to
-                    "Every family in the desert oasis relied on the old stone spring well for sweet drinking water.\n" +
-                    "One warm Thursday, young Nadia pulled up her bucket and frowned.",
+                    "Every family in the green desert oasis drank sweet water from the old stone well.\n" +
+                    "One warm Thursday morning, young Nadia pulled up her bucket.\n" +
+                    "She looked inside the water and frowned right away.",
                 "Cloudy Buckets" to
-                    "\"Auntie Zahra, look at this water! It is cloudy with tiny bits of bark and dust!\" Nadia called out.\n" +
-                    "\"Oh dear! Is our spring drying up?\" Auntie Zahra worried. \"Let us check around the rim first,\" Nadia said calmly.",
+                    "\"Auntie Zahra, look at this water!\" Nadia called out. \"It is cloudy with tiny bits of bark and dust!\"\n" +
+                    "\"Oh no! Is our spring drying up?\" Auntie Zahra asked in worry.\n" +
+                    "\"Let us check around the top of the well first,\" Nadia said calmly.",
                 "Grandfather's Rule" to
-                    "Nadia fetched a bright lantern and climbed onto the clean stone ledge.\n" +
-                    "She remembered her grandfather's wise words: \"We must safeguard clean water for every living soul in the oasis.\"",
+                    "Nadia ran home to get a bright lantern. She came back and climbed onto the clean stone wall.\n" +
+                    "She looked carefully into the dark top of the well.\n" +
+                    "She remembered her grandfather's rule: \"We must safeguard clean water for every person in the oasis.\"",
                 "The Cracked Cover" to
-                    "\"Uncle Tariq, come look up here!\" Nadia called to the village carpenter.\n" +
-                    "\"The old wooden cover on the arch has a wide crack! Every afternoon, desert wind blows dry palm leaves straight down into our spring!\"",
+                    "Nadia pointed up with her lantern. \"Uncle Tariq, come look up here!\" she called to the village carpenter.\n" +
+                    "\"The old wooden cover on top has a wide crack!\"\n" +
+                    "\"Every afternoon, the desert wind blows dry palm leaves right through that crack into our water!\"",
                 "Building a Hinged Lid" to
-                    "\"MashaAllah, sharp eyes, Nadia!\" Uncle Tariq grinned, fetching smooth cedar planks and brass hinges.\n" +
-                    "Before sunset, they built a sturdy hinged cover and swept every flagstone around the well spotless.",
+                    "\"MashaAllah, you have sharp eyes, Nadia!\" Uncle Tariq smiled.\n" +
+                    "He brought smooth cedar wood and strong metal hinges from his shop.\n" +
+                    "Before sunset, they built a clean hinged lid and swept all the stones around the well.",
                 "Sparkling by Dawn" to
-                    "At dawn, Nadia drew a crystal-clear bucket and gasped—something silver gleamed on the clean stone rim!\n" +
-                    "\"SubhanAllah—my lost silver bangle!\" cried the elderly village midwife nearby. \"JazakAllahu khayran, Nadia—clean water and a lost treasure!\""
+                    "The next morning, Nadia pulled up a clear, shining bucket of water. Then she saw something bright on the clean stone wall!\n" +
+                    "\"SubhanAllah! That is my lost silver bangle!\" cried an old neighbor nearby.\n" +
+                    "\"JazakAllahu khayran, Nadia! You gave us clean water and found my lost ring too!\""
             ),
-            moral = "Protecting shared water and keeping our environment pure safeguards the entire community.",
+            moral = "Keeping shared water clean protects every family in the village.",
             vocab = listOf(
                 VocabSpec("oasis", "/oʊˈeɪ.sɪs/", "noun", "A fertile green spot with water in a desert.", "Date palms shaded the peaceful desert oasis."),
                 VocabSpec("cloudy", "/ˈklaʊ.di/", "adjective", "Not clear; slightly muddy or misty.", "The bucket of water looked cloudy with dust."),
@@ -90,28 +102,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Carpenter's Straight Line",
             setting = "Timber Workshop",
             virtue = "Honesty in Craft",
-            teaser = "A wealthy merchant offers double pay if young Tariq hides a cracked beam inside a painted wall.",
+            teaser = "A rich buyer offers double pay if young Tariq hides a cracked wooden beam under thick paint.",
             chapters = listOf(
                 "An Urgent Porch" to
-                    "In his father's busy workshop, Tariq inspected every plank of timber twice.\n" +
-                    "\"Assalamu Alaikum, young craftsman! Can you finish my wooden porch by tonight?\" asked a hurried wealthy merchant.",
+                    "In his father's busy wood shop, young Tariq checked every piece of timber two times.\n" +
+                    "A rich merchant walked in fast. \"Assalamu Alaikum! Can you finish my wooden porch by tonight?\"\n" +
+                    "\"Wa Alaikum Assalam, sir! I will start right away,\" Tariq replied politely.",
                 "A Hidden Flaw" to
-                    "\"Wa Alaikum Assalam, sir! Let me saw the main oak pillar first,\" Tariq replied.\n" +
-                    "Suddenly he halted his saw: \"Oh no! Look right inside this timber—there is a deep hidden flaw!\"",
+                    "Tariq picked up his saw to cut the big main oak pillar.\n" +
+                    "After a few cuts, he stopped at once and looked inside the wood.\n" +
+                    "\"Oh no!\" Tariq said. \"Look inside this timber. There is a deep hidden flaw right down the middle!\"",
                 "The Tempting Offer" to
-                    "The merchant checked his gold watch impatiently. \"Just pack that crack with glue and thick white paint!\"\n" +
-                    "\"I will pay you double if you finish tonight—nobody will ever see inside!\"",
+                    "The rich merchant looked at his watch and frowned. \"Just fill that crack with glue and thick white paint!\"\n" +
+                    "\"I will pay you double if you finish tonight,\" he said.\n" +
+                    "\"Nobody will ever see inside the wood!\"",
                 "Safety Over Gold" to
-                    "Tariq set down his paintbrush calmly. \"Forgive me, sir, but if a strong winter gale strikes and that cracked pillar snaps, someone in your family could get hurt.\"\n" +
-                    "\"An honest reputation is worth far more than gold,\" Tariq added. \"Give me until sunrise—I will cut a fresh solid oak pillar tonight.\"",
+                    "Tariq put down his brush calmly. \"Forgive me, sir, but I cannot do that.\"\n" +
+                    "\"If a strong winter gale blows and this weak wood breaks, your family could get hurt.\"\n" +
+                    "\"An honest reputation is worth more than gold. Give me until morning, and I will cut a strong new oak pillar.\"",
                 "Working by Lamplight" to
-                    "Tariq stayed up faithfully under his workshop lamp, planing and fitting a rock-solid oak beam.\n" +
-                    "By sunrise, the straight, sturdy porch stood ready without a single shortcut.",
+                    "Tariq stayed awake all night under his warm shop lamp.\n" +
+                    "He cut, smoothed, and fitted a strong new oak beam with great care.\n" +
+                    "By sunrise, the clean, straight porch was ready without one shortcut.",
                 "Tested by the Gale" to
-                    "Two months later, a fierce winter gale tore weak awnings down the lane—while the merchant's oak porch stood without a creak!\n" +
-                    "Next morning the humbled merchant knocked warmly: \"JazakAllahu khayran, Tariq! Your straight line saved my home—every neighbor on my street wants your honest shop!\""
+                    "Two months later, a fierce winter gale blew through town. Weak roofs broke down the street, but the merchant's oak porch stood strong!\n" +
+                    "The next morning, the merchant knocked on Tariq's door. \"JazakAllahu khayran, Tariq! Your honest work saved my home!\"\n" +
+                    "\"Now every neighbor on my street wants to hire your shop!\""
             ),
-            moral = "Refusing to hide defects protects people and builds a reputation stronger than oak.",
+            moral = "Never hide a bad crack in your work. Honest craft keeps people safe and builds a good name.",
             vocab = listOf(
                 VocabSpec("timber", "/ˈtɪm.bər/", "noun", "Strong wood prepared for building.", "Good builders inspect every piece of timber carefully."),
                 VocabSpec("flaw", "/flɔː/", "noun", "A crack, mistake, or weakness in something.", "An honest craftsman never hides a dangerous flaw."),
@@ -129,28 +147,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Two-Sided Scale",
             setting = "Grain Market",
             virtue = "Justice & Fair Measure",
-            teaser = "A clever shopper notices that a grain sack feels heavier than expected—and uncovers a secret.",
+            teaser = "Uncle Musa always gives a fair weight at the market, until a surprise inspector checks every scale.",
             chapters = listOf(
                 "Saturday at the Grain Stall" to
-                    "Every Saturday morning, Uncle Musa weighed red lentils and wheat on his gleaming brass balance.\n" +
-                    "\"Assalamu Alaikum, Uncle Musa! Two kilos of red lentils, please!\" asked a young mother.",
+                    "Every Saturday morning, Uncle Musa weighed red lentils and wheat on his shiny brass balance.\n" +
+                    "A young mother walked up to his stall with a basket.\n" +
+                    "\"Assalamu Alaikum, Uncle Musa! Two kilos of red lentils, please!\" she smiled.",
                 "One Extra Scoop" to
-                    "\"Wa Alaikum Assalam, sister! Right away,\" Uncle Musa smiled. Once the needle sat level, he added one extra generous scoop.\n" +
-                    "\"Uncle, you already gave me two full kilos!\" she laughed. \"Better a grain extra than a single grain short!\" he replied.",
+                    "\"Wa Alaikum Assalam, sister! Right away,\" Uncle Musa said.\n" +
+                    "When the scale sat completely level, he added one extra small scoop into her bag.\n" +
+                    "\"Uncle, you already gave me two full kilos!\" she laughed. \"Better one grain extra than one grain short!\" he replied.",
                 "The Rival's Teasing" to
-                    "Across the aisle, a flashy new merchant chuckled: \"Hey Musa! You are throwing profit away with every scoop!\"\n" +
-                    "\"Barakah lives in fair measure, brother, not in shaving grains off a neighbor's bag,\" Uncle Musa answered calmly.",
+                    "Across the lane, a loud new seller laughed at him. \"Hey Musa! You are throwing your profit away with every scoop!\"\n" +
+                    "Uncle Musa stayed calm and smiled back.\n" +
+                    "\"Blessing lives in fair weight, brother, not in taking grains away from a neighbor's bag.\"",
                 "The Market Inspector Arrives" to
-                    "Moments later, a strict town market inspector stepped into the square carrying a certified iron testing block.\n" +
-                    "\"Assalamu Alaikum, merchants! Today we are checking every single balance in the grain market!\"",
+                    "A few minutes later, a strict town inspector walked into the market square.\n" +
+                    "He carried a heavy, certified iron block in his hand.\n" +
+                    "\"Assalamu Alaikum, sellers!\" he called out. \"Today we will check every single scale in the grain market!\"",
                 "The Hidden Magnet" to
-                    "The inspector tested the flashy rival's shiny tray—and lifted the pan sharply!\n" +
-                    "\"What is this tiny magnet hidden underneath?! Your scale cheats buyers! You owe a heavy fine!\"",
+                    "The inspector tested the loud seller's shiny pan first. He frowned and lifted the pan right up!\n" +
+                    "\"What is this tiny magnet stuck under your tray?!\" the inspector asked.\n" +
+                    "\"Your scale cheats buyers! You must pay a heavy fine today!\"",
                 "Honoring Fair Measure" to
-                    "Next, the inspector set his certified iron block on Uncle Musa's brass balance—exact to the single gram!\n" +
-                    "\"MashaAllah, Uncle Musa!\" he beamed. \"Our city needs fifty sacks of clean grain for the local orphanage—and we are buying every sack from you!\""
+                    "Next, the inspector set his certified iron block on Uncle Musa's brass balance. It matched to the very last gram!\n" +
+                    "\"MashaAllah, Uncle Musa!\" the inspector beamed.\n" +
+                    "\"Our city needs fifty sacks of clean grain for the local orphanage. We will buy every sack from you!\""
             ),
-            moral = "Giving full and fair measure brings trust, dignity, and blessing that shortcuts always destroy.",
+            moral = "Giving fair weight brings trust and blessing, while cheating always ends in shame.",
             vocab = listOf(
                 VocabSpec("balance", "/ˈbæl.əns/", "noun", "A two-sided scale used to weigh goods fairly.", "The brass balance rested completely level."),
                 VocabSpec("scoop", "/skuːp/", "noun", "A deep spoon used for measuring grain or flour.", "He added one generous scoop to each sack."),
@@ -168,28 +192,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Silent Guest",
             setting = "Mountain Inn",
             virtue = "Hospitality",
-            teaser = "A travel-worn stranger enters a simple family guesthouse with only two copper coins in his pocket.",
+            teaser = "A cold traveler walks into a small mountain inn with only two copper coins in his pocket.",
             chapters = listOf(
                 "Snow on the Pass" to
-                    "Snowflakes began to swirl wildly across the high mountain pass as dusk fell.\n" +
-                    "Inside their modest guesthouse, Hasan and his wife Fatimah heard a quiet knock at the wooden door.",
+                    "Cold snow began to swirl across the high mountain road as night came.\n" +
+                    "Inside their modest small inn, Hasan and his wife Fatimah lit the warm fire.\n" +
+                    "Suddenly, they heard a soft knock on the wooden door.",
                 "Two Copper Coins" to
-                    "A shivering traveler in a patched coat stood holding out two copper coins.\n" +
-                    "\"Assalamu Alaikum... these two coins are all I have left. Could I sit near your doorway for hot tea?\"",
+                    "A tired, cold traveler stood in the snow. His coat was old and patched.\n" +
+                    "He held out two tiny copper coins in his hand.\n" +
+                    "\"Assalamu Alaikum. These two coins are all I have. May I sit by your door for a cup of hot tea?\"",
                 "The Warmest Chair" to
-                    "\"Wa Alaikum Assalam, brother! Put your coins away and come inside at once!\" Hasan insisted warmly.\n" +
-                    "\"A winter guest is a blessing sent to our roof,\" he smiled, leading him straight to the glowing hearth.",
+                    "\"Wa Alaikum Assalam, brother! Put your coins away and come inside!\" Hasan said warmly.\n" +
+                    "He guided the cold guest straight to the best chair beside the warm hearth.\n" +
+                    "\"A guest on a snowy night is a blessing for our home,\" Hasan smiled.",
                 "Soup and Kindness" to
-                    "Fatimah ladled out the fullest steaming bowl of lentil soup and fresh flatbread.\n" +
-                    "\"JazakAllahu khayran... you did not even ask my name,\" the guest whispered. \"True hospitality honors the guest first,\" Hasan replied.",
+                    "Fatimah brought a big hot bowl of lentil soup and fresh warm bread. She also gave him their cleanest blanket.\n" +
+                    "\"JazakAllahu khayran,\" the guest said softly. \"You did not even ask my name.\"\n" +
+                    "\"True hospitality honors the guest first,\" Hasan answered with a kind smile.",
                 "An Empty Room at Dawn" to
-                    "At sunrise, blue skies returned over the snowy peaks.\n" +
-                    "When Hasan stepped into the kitchen, the quiet guest had already departed—leaving a sealed official folder beside the teapot!",
+                    "The next morning, the bright blue sky returned over the white peaks.\n" +
+                    "Hasan walked into the kitchen to make hot breakfast for his visitor.\n" +
+                    "The quiet guest had already left, but a sealed official folder sat beside the teapot!",
                 "The Chief Water Engineer" to
-                    "\"Fatimah, read this!\" Hasan gasped—inside was an approved order to repair the entire village's broken mountain water pipe!\n" +
-                    "The card read: \"I am the province's chief water engineer, walking the passes in plain clothes. Your hospitality touched my heart—fresh spring water comes next month!\""
+                    "\"Fatimah, look at this!\" Hasan called in joy. Inside was an approved plan to fix the whole village's broken water pipe!\n" +
+                    "A note inside said: \"I am the chief water engineer. I walked the hills in plain clothes.\"\n" +
+                    "\"Your kind hospitality touched my heart. Fresh water will come to your village next month!\""
             ),
-            moral = "Generous hospitality honors the guest without asking who they are or expecting anything in return.",
+            moral = "Warm hospitality treats every guest with kindness without asking who they are.",
             vocab = listOf(
                 VocabSpec("swirl", "/swɜːrl/", "verb", "To move around quickly in circles.", "Snowflakes swirled through the cold mountain air."),
                 VocabSpec("hearth", "/hɑːrθ/", "noun", "The warm fireplace area in a home.", "They invited the cold guest near the warm hearth."),
@@ -207,28 +237,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Half-Built Bridge",
             setting = "Riverside Town",
             virtue = "Reconciliation",
-            teaser = "Two stubborn brothers stopped speaking for five years—until a wise carpenter received an unusual request.",
+            teaser = "Two brothers stopped talking for five years, until a wise carpenter built something unexpected.",
             chapters = listOf(
                 "Two Lush Orchards" to
-                    "Brothers Khalid and Omar owned two lush green orchards divided by a narrow blue stream.\n" +
-                    "Five years earlier, a bitter argument had ended their friendship and left them living in cold silence.",
+                    "Brothers Khalid and Omar owned two lush green orchards beside a small blue river.\n" +
+                    "Five years ago, they had an angry argument and stopped speaking to each other.\n" +
+                    "Since that sad day, both brothers lived in cold silence.",
                 "A Tall Wooden Fence" to
-                    "One Monday morning, Khalid hired a visiting carpenter. \"Assalamu Alaikum! See that farm across the stream? My younger brother lives there.\"\n" +
-                    "\"Please build me a high wooden fence so I never have to look at his house again!\"",
+                    "One Monday morning, Khalid hired a visiting carpenter.\n" +
+                    "\"Assalamu Alaikum! See that house across the river? My younger brother lives there,\" Khalid said.\n" +
+                    "\"Please build me a tall wooden fence so I never see his house again!\"",
                 "The Carpenter's Quiet Smile" to
-                    "\"Wa Alaikum Assalam,\" the wise carpenter replied thoughtfully. \"I understand well—I will build just what this place needs.\"\n" +
-                    "\"Good! I have errands in town until sunset,\" Khalid said, pointing to a tall stack of strong wood.",
+                    "\"Wa Alaikum Assalam,\" the wise carpenter answered gently. \"I understand. I will build just what this farm needs.\"\n" +
+                    "Khalid pointed to a big stack of wood planks.\n" +
+                    "\"Good! I have work in town until sunset,\" Khalid said, and he rode away.",
                 "Saw and Hammer" to
-                    "All afternoon, the calm rhythm of saw and hammer echoed beside the water as the carpenter laid every smooth plank.\n" +
-                    "\"Are you sure that is a fence?\" grinned a passing shepherd. \"Some walls only hurt the hands that build them,\" the carpenter chuckled.",
+                    "All afternoon, the sound of saw and hammer rang out beside the river. The carpenter cut and nailed every smooth plank.\n" +
+                    "A shepherd walked by and grinned. \"Are you sure that is a fence?\"\n" +
+                    "\"Some walls only hurt the people who build them,\" the carpenter laughed softly.",
                 "Sunset Surprise" to
-                    "At golden sunset, Khalid rode home expecting a tall fence—and stopped in total astonishment!\n" +
-                    "There was NO fence at all! Instead, a graceful wooden footbridge stretched across the sparkling stream!",
+                    "At sunset, Khalid came home expecting a tall wooden wall. He stopped his horse in total surprise!\n" +
+                    "There was no fence at all beside the water.\n" +
+                    "Instead, a clean, strong wooden footbridge stretched right across the stream!",
                 "Meeting in the Middle" to
-                    "Omar stepped onto the bridge with bright tears: \"Assalamu Alaikum, Khalid! You built a bridge to welcome me back? Please forgive me!\"\n" +
-                    "Khalid stepped forward to embrace his brother warmly. \"Wa Alaikum Assalam, Omar—forgive me too!\" Smiling, the carpenter packed his tools: \"I have many more bridges to build!\""
+                    "Omar walked onto the bridge with tears in his eyes. \"Assalamu Alaikum, Khalid! You built a bridge to welcome me? Please forgive me!\"\n" +
+                    "Khalid stepped forward to embrace his brother warmly. \"Wa Alaikum Assalam, Omar. Forgive me too!\"\n" +
+                    "The carpenter smiled and packed his tools. \"I have many more bridges to build!\""
             ),
-            moral = "Building bridges of forgiveness heals hearts faster than building walls of pride.",
+            moral = "Building bridges of forgiveness heals hearts faster than building walls of anger.",
             vocab = listOf(
                 VocabSpec("lush", "/lʌʃ/", "adjective", "Green, healthy, and full of thriving plants.", "Both brothers cared for lush riverside orchards."),
                 VocabSpec("argument", "/ˈɑːr.ɡjʊ.mənt/", "noun", "An angry disagreement between people.", "A small argument kept the brothers apart for years."),
@@ -246,28 +282,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Missed Penalty",
             setting = "Youth Football Field",
             virtue = "Fair Play",
-            teaser = "The referee awards a championship winning goal—and only one player knows the ball never crossed the line.",
+            teaser = "The referee calls a winning goal in the final seconds, and only Zaid knows the ball missed.",
             chapters = listOf(
                 "Thirty Seconds Left" to
-                    "The youth championship match was tied 1–1 with just thirty seconds left on the clock!\n" +
-                    "Eleven-year-old Zaid raced down the grassy wing and struck a fierce low shot toward the post.",
+                    "The big youth football match was tied one to one. Only thirty seconds were left on the clock!\n" +
+                    "Eleven-year-old Zaid ran fast down the green grass.\n" +
+                    "He kicked a hard, low shot straight toward the goal post.",
                 "Through the Torn Net" to
-                    "The ball grazed the outside side-netting and slipped through a small tear into the back of the goal!\n" +
-                    "From midfield, the referee blew his whistle: \"Goal! Blue team leads 2–1!\"",
+                    "The ball missed the post by an inch. It hit the outside net and slipped through a small hole into the goal!\n" +
+                    "Far away at midfield, the referee blew his loud whistle.\n" +
+                    "\"Goal! Blue team leads two to one!\" the referee shouted.",
                 "A Heartbroken Goalkeeper" to
-                    "\"No! Ref, please look! It went through a hole on the side!\" the opposing goalkeeper cried out, looking heartbroken.\n" +
-                    "Meanwhile, Zaid's teammates sprinted over cheering wildly: \"We won the cup, Zaid!\"",
+                    "\"No! Ref, please look! It went through a hole on the side!\" the other goalkeeper cried. He looked heartbroken.\n" +
+                    "At the same time, Zaid's teammates ran over cheering loudly.\n" +
+                    "\"We won the cup, Zaid! You did it!\" they shouted.",
                 "Speaking Up to His Team" to
-                    "Zaid pulled back gently and pointed to the tear. \"Wait, guys—my ball never crossed the goal line!\"\n" +
-                    "\"Shh, the referee already counted it!\" whispered a teammate. \"Winning unfairly is not winning at all,\" Zaid answered firmly.",
+                    "Zaid stepped back and pointed to the torn side net. \"Wait, everyone! My ball never crossed the goal line!\"\n" +
+                    "\"Shh, the referee already counted it!\" whispered one boy on his team.\n" +
+                    "\"Winning unfairly is not real winning,\" Zaid said firmly.",
                 "Walking to the Referee" to
-                    "Zaid jogged straight to the center circle. \"Excuse me, Referee! My shot slipped through a hole on the outside net—it was not a real goal.\"\n" +
-                    "The entire stadium fell hushed as the referee checked the torn net and canceled the goal.",
+                    "Zaid jogged straight up to the referee in the center circle.\n" +
+                    "\"Excuse me, Referee! My kick went through a tear in the side net. It was not a real goal.\"\n" +
+                    "The whole crowd fell hushed as the referee checked the net and canceled the goal.",
                 "Thunderous Applause" to
-                    "Suddenly, warm applause erupted from BOTH sidelines! The opposing goalkeeper shook Zaid's hand: \"That is the bravest thing I have ever seen!\"\n" +
-                    "Both teams shared the championship cup—and the league created a brand-new Fair Play Medal in Zaid's honor."
+                    "Suddenly, warm applause rang out from both sides of the field!\n" +
+                    "The other goalkeeper shook Zaid's hand. \"That is the bravest thing I have ever seen!\"\n" +
+                    "Both teams shared the trophy, and the league made a new Fair Play Medal in Zaid's name."
             ),
-            moral = "A victory won through truth honors you forever; a prize won unfairly weighs heavy on the heart.",
+            moral = "A fair win makes you proud forever, while an unfair prize feels heavy in your heart.",
             vocab = listOf(
                 VocabSpec("referee", "/ˌref.əˈriː/", "noun", "The official who makes sure a game follows the rules.", "Zaid walked straight to the referee to tell the truth."),
                 VocabSpec("heartbroken", "/ˈhɑːrt.broʊ.kən/", "adjective", "Feeling deeply sad and disappointed.", "The goalkeeper looked heartbroken at the unfair goal."),
@@ -285,28 +327,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Scholar's Heavy Basket",
             setting = "Old City Alley",
             virtue = "Humility",
-            teaser = "An elderly woman warns a helpful young stranger not to listen to a famous teacher—not knowing who is carrying her groceries!",
+            teaser = "An old woman warns a kind helper about a famous teacher, not knowing who is carrying her basket.",
             chapters = listOf(
                 "A Steep Alley" to
-                    "An elderly grandmother paused halfway up a steep cobblestone alley beside a heavy woven basket of vegetables.\n" +
-                    "Her knees ached as she rested against the sunlit limestone wall.",
+                    "An old grandmother stopped halfway up a steep cobblestone street.\n" +
+                    "Beside her sat a big, heavy basket full of fresh vegetables.\n" +
+                    "Her tired knees hurt, so she rested against the warm stone wall.",
                 "A Helpful Stranger" to
-                    "A calm man in a simple, spotless linen garment stopped beside her with a gentle smile.\n" +
-                    "\"Assalamu Alaikum, Mother! That basket looks heavy—may I carry it up the hill to your door?\" \"Wa Alaikum Assalam, kind son! May Allah reward you!\"",
+                    "A calm man in a clean, simple linen garment stopped beside her and smiled.\n" +
+                    "\"Assalamu Alaikum, Mother! That basket looks heavy. May I carry it up the hill for you?\"\n" +
+                    "\"Wa Alaikum Assalam, kind son! May Allah reward you!\" she answered gratefully.",
                 "Walking Side by Side" to
-                    "As they climbed the cobblestone steps together, the grandmother chatted warmly.\n" +
-                    "\"You have such lovely manners, young man. Listen to my advice—stay away from that new scholar at the lecture hall!\"",
+                    "They climbed the cobblestone steps slowly side by side. The grandmother liked to talk as they walked.\n" +
+                    "\"You have very good manners, young man,\" she said.\n" +
+                    "\"Listen to my advice. Stay away from that new teacher at the lecture hall!\"",
                 "Patient Listening" to
-                    "The man walked calmly without trying to interrupt once. \"Why do you say that, Mother?\"\n" +
-                    "\"Folks spread a rumor that he is proud and stern!\" she warned. \"May Allah guide us all to gentle character,\" he replied softly.",
+                    "The man walked calmly and did not interrupt her once. \"Why do you say that, Mother?\" he asked gently.\n" +
+                    "\"People spread a rumor that he is proud and harsh!\" she warned.\n" +
+                    "\"May Allah help us all have gentle manners,\" the man replied softly.",
                 "At the Doorstep" to
-                    "At her doorway, he set the heavy basket neatly inside. \"Is there anything else I can carry for you, Mother?\"\n" +
-                    "Just then, two students hurried past and greeted him warmly: \"Assalamu Alaikum, Teacher! Does class start after Asr?\"",
+                    "When they reached her door, he placed the heavy basket neatly inside.\n" +
+                    "\"Is there anything else I can help you with, Mother?\" he asked kindly.\n" +
+                    "Just then, two young students walked by and called out, \"Assalamu Alaikum, Teacher! Does class start after Asr?\"",
                 "Character Over Rumor" to
-                    "The grandmother gasped! \"SubhanAllah! You are the famous scholar?! Forgive me for repeating an unfair rumor right to your face!\"\n" +
-                    "\"Nothing to forgive, Mother,\" he smiled humbly. \"True character is shown in service, never in arguments.\""
+                    "The grandmother gasped in surprise! \"SubhanAllah! You are the famous teacher!\"\n" +
+                    "\"Please forgive me for repeating an unfair rumor right to your face!\"\n" +
+                    "\"There is nothing to forgive, Mother,\" he smiled humbly. \"True kindness is shown by helping, not by arguing.\""
             ),
-            moral = "Noble character answers misunderstanding with service and patience, never with pride.",
+            moral = "Good character answers unfair rumors with kindness and service, never with pride.",
             vocab = listOf(
                 VocabSpec("cobblestone", "/ˈkɒb.əl.stoʊn/", "noun", "Round stones laid tightly to pave an old street.", "They climbed the steep cobblestone alley together."),
                 VocabSpec("garment", "/ˈɡɑːr.mənt/", "noun", "An article of clean clothing.", "He wore a simple, spotless linen garment."),
@@ -324,28 +372,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Forgotten Notebook",
             setting = "Science Fair Hall",
             virtue = "Credit & Integrity",
-            teaser = "Salman wins first prize for a solar water filter—until he notices whose sketch made it work.",
+            teaser = "Salman wins first place at the science fair, then remembers whose drawing made the filter work.",
             chapters = listOf(
                 "The Science Fair" to
-                    "The school hall buzzed with science fair booths as Salman demonstrated his sand-and-charcoal water filter.\n" +
-                    "Muddy pond water poured in the top—and sparkling clear water dripped out the bottom!",
+                    "The school hall was full of busy tables for the big science fair.\n" +
+                    "Salman showed his water filter made of clean sand and black charcoal.\n" +
+                    "Muddy pond water went in the top, and clean clear water dripped out the bottom!",
                 "First-Place Ribbon" to
-                    "\"MashaAllah, Salman! That charcoal filter works wonderfully!\" praised the head judge, pinning a blue first-place ribbon on his board.\n" +
-                    "\"Alhamdulillah! Thank you, sir!\" Salman beamed as cameras flashed during the ceremony.",
+                    "\"MashaAllah, Salman! Your charcoal filter works so well!\" said the head judge.\n" +
+                    "The judge pinned a blue first-place ribbon onto Salman's display board.\n" +
+                    "\"Alhamdulillah! Thank you, sir!\" Salman smiled as people clapped at the prize ceremony.",
                 "Page Four of the Binder" to
-                    "Packing his binder afterward, Salman flipped to page four and froze.\n" +
-                    "\"Oh no... how could I forget?!\" he whispered, staring at a neat pencil diagram of the double-charcoal funnel.",
+                    "After the ceremony, Salman began to pack up his project binder.\n" +
+                    "He turned to page four and suddenly stopped moving.\n" +
+                    "\"Oh no! How did I forget?\" he whispered, looking at a neat pencil diagram of the charcoal funnel.",
                 "Remembering His Partner" to
                     "\"What is wrong, Salman?\" asked his friend Bilal.\n" +
-                    "\"Look at the initials! My shy partner Yasir drew this exact diagram before he caught the flu—and in this morning's rush, I left his name off our poster!\"",
+                    "\"Look at these letters in the corner!\" Salman said. \"My shy partner Yasir drew this exact diagram before he got sick with the flu.\"\n" +
+                    "\"In my rush this morning, I left Yasir's name off our poster!\"",
                 "Speaking to the Judges" to
-                    "Before the newsletter went to print, Salman hurried back to the judges' table.\n" +
-                    "\"Excuse me, sir! My partner Yasir designed the key funnel—without his diagram, our filter leaked. Half of this prize belongs to him!\"",
+                    "Before the school paper printed the winners, Salman ran back to the judges' table.\n" +
+                    "\"Excuse me, sir! My partner Yasir designed the main funnel. Without his diagram, our filter leaked.\"\n" +
+                    "\"Half of this first prize belongs to Yasir!\"",
                 "Two Certificates" to
-                    "\"That honesty is rarer than a great invention!\" the judge smiled, printing TWO first-place certificates.\n" +
-                    "That afternoon Salman knocked at Yasir's door beaming: \"Assalamu Alaikum, partner! We won First Place together!\""
+                    "\"That honesty is better than any invention!\" the judge smiled. He printed two first-place certificates right away.\n" +
+                    "That afternoon, Salman knocked at Yasir's front door with a huge grin.\n" +
+                    "\"Assalamu Alaikum, partner! We won First Place together!\""
             ),
-            moral = "Giving credit honestly to those who helped you elevates your own honor and strengthens brotherhood.",
+            moral = "Always share credit honestly with the people who helped you succeed.",
             vocab = listOf(
                 VocabSpec("charcoal", "/ˈtʃɑːr.koʊl/", "noun", "Black carbon wood used to filter and purify water.", "Layers of sand and charcoal made the water clear."),
                 VocabSpec("diagram", "/ˈdaɪ.ə.ɡræm/", "noun", "A clear drawing showing how something works.", "Yasir's neat diagram solved the tricky filter leak."),
@@ -363,28 +417,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Seed That Waited",
             setting = "Botanical Greenhouse",
             virtue = "Patience & Honesty",
-            teaser = "Ten students receive rare flower seeds from a master gardener—only Hana brings back an empty pot!",
+            teaser = "Ten students get flower seeds from a master gardener, and only Hana brings back an empty pot.",
             chapters = listOf(
                 "Ten Tiny Seeds" to
-                    "Inside his sunlit glass greenhouse, Master Botanist Farid placed one small brown seed into each of ten students' hands.\n" +
-                    "\"Assalamu Alaikum! Tend this seed faithfully for sixty days—whoever returns with the finest honest bloom becomes my summer apprentice!\"",
+                    "Inside his warm glass greenhouse, Master Farid gave one tiny brown seed to each of ten students.\n" +
+                    "\"Assalamu Alaikum! Care for this seed for sixty days,\" he said.\n" +
+                    "\"The student who brings back the best honest flower will become my summer helper!\"",
                 "Patient Daily Care" to
-                    "\"Wa Alaikum Assalam, Master! We will do our very best, InshaAllah!\" Hana promised.\n" +
-                    "Every morning for eight weeks, she watered her clay pot gently and set it in warm sunlight.",
+                    "\"Wa Alaikum Assalam, Master! We will try our best, InshaAllah!\" Hana promised.\n" +
+                    "Every single morning for eight weeks, she watered her clay pot with care.\n" +
+                    "She placed it in the warm sun and checked the dark soil gently.",
                 "Nothing Begins to Sprout" to
-                    "Yet week after week, not one tiny green leaf began to sprout in Hana's pot!\n" +
-                    "Meanwhile, other students began to boast loudly about tall stems and bright golden petals.",
+                    "Week after week passed, but not one tiny green leaf began to sprout in Hana's pot!\n" +
+                    "At school, other students started to boast loudly about their tall stems.\n" +
+                    "\"My flowers are bright gold!\" one boy bragged. Hana felt sad, yet she kept watering her soil.",
                 "Refusing a Shortcut" to
-                    "\"Hana, your pot is still bare!\" whispered Lina on day fifty-eight. \"Buy a market flower tonight—nobody will ever tell!\"\n" +
-                    "\"No, Lina,\" Hana answered steadily. \"I would rather carry an honest bare pot than a false flower.\"",
+                    "On day fifty-eight, her friend Lina whispered, \"Hana, your pot is still bare!\"\n" +
+                    "\"Buy a flower at the market tonight. Nobody will ever know!\"\n" +
+                    "\"No, Lina,\" Hana answered firmly. \"I will carry an honest bare pot instead of a fake flower.\"",
                 "Judging Day" to
-                    "On day sixty, nine students held up bright bouquets while Hana set her bare clay pot nervously on the table.\n" +
-                    "\"Forgive me, Master Farid... I watered it every single day, yet nothing grew.\"",
+                    "On day sixty, nine students walked in holding bright, colorful flowers.\n" +
+                    "Hana felt nervous as she set her bare clay pot on the wooden table.\n" +
+                    "\"Forgive me, Master Farid,\" she said softly. \"I watered it every day, but nothing grew.\"",
                 "The Boiled Seeds" to
-                    "Master Farid walked past all nine flowers and beamed beside Hana: \"Listen, everyone—before I handed out those ten seeds, I boiled every single one!\"\n" +
-                    "The greenhouse gasped in silence. \"Not one seed could ever sprout—only Hana brought me the truth! Welcome, my honest apprentice!\""
+                    "Master Farid walked past all nine flowers and smiled beside Hana.\n" +
+                    "\"Listen, everyone! Before I gave you those ten seeds, I boiled every single one in hot water!\"\n" +
+                    "The whole room gasped. \"None of those seeds could sprout. Only Hana brought me the truth! Welcome, my honest helper!\""
             ),
-            moral = "Honesty may look quiet beside showy shortcuts, yet truth is the only seed that truly blossoms.",
+            moral = "Honesty may look quiet next to big shows, yet truth is the only seed that truly wins.",
             vocab = listOf(
                 VocabSpec("greenhouse", "/ˈɡriːn.haʊs/", "noun", "A warm glass building where plants grow safely.", "Hundreds of herbs thrived inside the glass greenhouse."),
                 VocabSpec("sprout", "/spraʊt/", "verb", "To begin growing out of the soil.", "Hana waited patiently for her seed to sprout."),
@@ -398,34 +458,40 @@ internal object BookCatalogLevels3To4 {
             )
         ),
 
-        // ==================== LEVEL 4 (850 Headwords — 6 Simple Chapters Each) ====================
+        // ==================== LEVEL 4 (Clear Everyday English — 6 Short Chapters Each) ====================
         createBook(
             level = 4, number = 1,
             title = "The Clockmaker's Secret Drawer",
             setting = "Old Bazaar Clockshop",
             virtue = "Trustworthiness (Amanah)",
-            teaser = "After Grandfather passes away, his grandson finds a locked drawer containing thirty tagged rings—and one mystery.",
+            teaser = "Mansoor cleans his late grandfather's clockshop and finds a secret drawer holding a thirty-year trust.",
             chapters = listOf(
                 "Inheriting the Clockshop" to
-                    "After Grandfather Sulaiman passed away peacefully, his grandson Mansoor came to inherit the quiet bazaar clockshop.\n" +
-                    "While cleaning the cedar workbench with his sister Amina, a hidden side panel clicked open!",
+                    "After Grandfather Sulaiman passed away, his grandson Mansoor came to inherit the old bazaar clockshop.\n" +
+                    "Mansoor and his sister Amina began to clean the wooden workbench.\n" +
+                    "When Mansoor wiped the side wood, a hidden panel suddenly clicked open!",
                 "The Velvet Drawer" to
-                    "\"Amina, look—a secret velvet drawer!\" Mansoor exclaimed softly.\n" +
-                    "Inside rested a leather ledger and a linen pouch sealed neatly in red wax.",
+                    "\"Amina, come look! There is a secret velvet drawer here!\" Mansoor called softly.\n" +
+                    "Inside the drawer lay a clean leather ledger.\n" +
+                    "Next to the book sat a small cloth bag sealed tightly with red wax.",
                 "A Thirty-Year Entry" to
-                    "Mansoor read the last inked page of the ledger: \"1996—Antique brass-and-gold compass entrusted by Merchant Rashid before traveling east.\"\n" +
-                    "\"Guard faithfully until he or his family returns.\"",
+                    "Mansoor opened the leather ledger and read the last page aloud.\n" +
+                    "\"1996. Antique brass-and-gold compass left in my care by Merchant Rashid before his trip east.\"\n" +
+                    "Under the date, Grandfather wrote: \"Guard this safely until Rashid or his family returns.\"",
                 "A Trust Never Expires" to
-                    "\"Thirty years ago?!\" Amina gasped, glimpsing the gleaming antique compass. \"Grandfather never touched it once!\"\n" +
-                    "\"And neither will we,\" Mansoor vowed gently. \"An amanah never expires—let us ask the elder merchants down at the port!\"",
+                    "\"Thirty years ago!\" Amina gasped as she saw the shiny antique compass. \"Grandfather never touched it once!\"\n" +
+                    "\"And we will not touch it either,\" Mansoor said gently.\n" +
+                    "\"A trust never ends. Let us ask the older merchants at the port about Rashid's family.\"",
                 "Three Weekends of Searching" to
-                    "For three weekends, Mansoor patiently visited old port merchants asking for Merchant Rashid's relatives.\n" +
-                    "Finally, an elderly spice trader smiled: \"Rashid's grandson teaches right down on Olive Lane!\"",
+                    "For three weekends, Mansoor walked around the old port asking for Merchant Rashid's family.\n" +
+                    "Many people did not know, yet Mansoor did not stop trying.\n" +
+                    "At last, an old spice seller smiled. \"Rashid's grandson teaches at the school on Olive Lane!\"",
                 "Returning the Heirloom" to
-                    "\"Assalamu Alaikum, brother! My late grandfather Sulaiman guarded your family heirloom for thirty years,\" Mansoor said warmly.\n" +
-                    "The young teacher's eyes shone with tears: \"SubhanAllah! Grandfather always called Sulaiman the most trustworthy man in town—and his honor lives on in you!\""
+                    "\"Assalamu Alaikum, brother!\" Mansoor said to the young teacher. \"My grandfather Sulaiman kept your family heirloom safe for thirty years.\"\n" +
+                    "Happy tears filled the teacher's eyes. \"SubhanAllah! My grandfather always called Sulaiman the most honest man in town!\"\n" +
+                    "\"Now I see his honor lives on in you too!\""
             ),
-            moral = "Honoring a family's trusts after decades shows the deepest loyalty to both people and Allah.",
+            moral = "Keeping a trust faithfully, even after many years, honors both your family and Allah.",
             vocab = listOf(
                 VocabSpec("inherit", "/ɪnˈher.ɪt/", "verb", "To receive property or responsibility from family.", "Mansoor inherited both the shop and his grandfather's honesty."),
                 VocabSpec("ledger", "/ˈledʒ.ər/", "noun", "A neat notebook recording accounts and trusts.", "Every repair was written cleanly inside the leather ledger."),
@@ -443,28 +509,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Footprints in the Flour",
             setting = "Night Millhouse",
             virtue = "Forgiveness & Wisdom",
-            teaser = "Every morning, fresh sacks of flour vanish from the mill—until Miller Younus sets a gentle trap.",
+            teaser = "Small sacks of flour vanish from the mill at night, so Miller Younus sets a gentle plan to learn why.",
             chapters = listOf(
                 "Missing Sacks at the Mill" to
-                    "Beside the rushing river, Miller Younus ground golden wheat into fine flour at his stone mill.\n" +
-                    "Three mornings in a row, one small flour sack vanished overnight.",
+                    "Beside the fast river, Miller Younus ran an old stone mill. He ground golden wheat into soft white flour.\n" +
+                    "Three mornings in a row, he noticed something strange.\n" +
+                    "One small sack of plain flour had gone missing during the night.",
                 "Slow to Judge" to
-                    "\"Buy heavy iron chains and call the town magistrate today!\" urged his angry neighbor, Salim.\n" +
-                    "\"Wait, Salim,\" Younus answered calmly. \"Whoever came took only one small sack of plain flour, never my silver box. Let me learn why first.\"",
+                    "\"Buy heavy iron locks and call the town magistrate today!\" his angry neighbor Salim shouted.\n" +
+                    "\"Wait, Salim,\" Younus answered calmly. \"This person only took one small bag of flour, never my coin box.\"\n" +
+                    "\"Before I judge anyone, I want to find out why.\"",
                 "Flour Across the Doorway" to
-                    "That evening, Younus dusted a thin veil of white flour across the doorway and waited quietly in the wooden loft.\n" +
-                    "At midnight, the wooden latch clicked softly open.",
+                    "That evening, Younus sprinkled a thin layer of white flour across the doorway.\n" +
+                    "Then he climbed up to the quiet wooden loft to watch.\n" +
+                    "At midnight, the wooden door latch clicked open very softly.",
                 "Moonlight Compassion" to
-                    "In the moonlight stood no hardened burglar—only a trembling widow from the edge of town wiping tears as she lifted a small sack.\n" +
-                    "\"O Allah, forgive me... my four little children have not eaten bread in two days,\" she whispered brokenly.",
+                    "In the moonlight, Younus saw no mean thief at all.\n" +
+                    "A thin, sad widow from the edge of town stood crying as she lifted one small sack of flour.\n" +
+                    "\"O Allah, forgive me,\" she whispered softly. \"My four little children have had no bread for two days.\"",
                 "Protecting Her Dignity" to
-                    "Up in the loft, Younus lowered his head in quiet mercy. \"I will never humiliate a hungry mother,\" he vowed.\n" +
-                    "Before dusk next evening, he left two full sacks of wheat, olive oil, and warm flatbread outside her door with a respectful note.",
+                    "Up in the loft, Younus bowed his head in deep kindness. \"I will never humiliate a hungry mother,\" he told himself.\n" +
+                    "Before sunset the next day, he left two full sacks of wheat, olive oil, and warm bread outside her door.\n" +
+                    "He added a polite note without telling anyone else.",
                 "Honest Work and Peace" to
-                    "Next morning she arrived at the mill gate in tears: \"Assalamu Alaikum, Uncle Younus... please forgive me.\"\n" +
-                    "\"Say nothing of yesterday, sister,\" Younus smiled with dignity. \"My mill needs a skilled seamstress to stitch linen sacks for fair daily wages—can you start tomorrow?\""
+                    "The next morning, the mother came to the mill gate with tears in her eyes. \"Assalamu Alaikum, Uncle Younus. Please forgive me.\"\n" +
+                    "\"Say nothing about yesterday, sister,\" Younus smiled with dignity.\n" +
+                    "\"My mill needs a good sewer to stitch cloth flour sacks for fair daily pay. Can you start tomorrow?\""
             ),
-            moral = "Wisdom looks beneath a mistake to heal poverty with dignity rather than humiliating someone in need.",
+            moral = "Wise kindness helps people out of need with dignity instead of putting them to shame.",
             vocab = listOf(
                 VocabSpec("mill", "/mɪl/", "noun", "A building where grain is ground into flour.", "The water wheel turned the old stone mill steadily."),
                 VocabSpec("magistrate", "/ˈmædʒ.ɪ.streɪt/", "noun", "A local judge who handles town disputes.", "Neighbors told Younus to call the magistrate."),
@@ -482,28 +554,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Saltwater Well",
             setting = "Coastal Fishing Town",
             virtue = "Community Service",
-            teaser = "Why did a young engineer refuse to sell his freshwater invention for a fortune?",
+            teaser = "Why did young engineer Karim refuse a fortune for his freshwater invention?",
             chapters = listOf(
                 "Salty Coastal Wells" to
-                    "After a dry summer along the coast, salty seawater began to seep into the town's shallow wells.\n" +
-                    "Young engineer Karim watched his elderly neighbor set down a heavy clay jug with a tired sigh.",
+                    "It was a very dry summer in the fishing town by the sea.\n" +
+                    "Salty seawater began to seep into the town's shallow drinking wells.\n" +
+                    "Young engineer Karim watched his old neighbor put down a heavy water jug with a tired sigh.",
                 "A Promise Under the Sun" to
-                    "\"Assalamu Alaikum, Auntie! Walking four miles inland every morning is too hard,\" Karim said gently.\n" +
-                    "\"Give me one week, Auntie—InshaAllah, sunlight and a clean sheet of glass will solve this for us!\"",
+                    "\"Assalamu Alaikum, Auntie! Walking four miles for fresh water every day is too hard,\" Karim said gently.\n" +
+                    "\"Give me one week, Auntie,\" he promised with a smile.\n" +
+                    "\"InshaAllah, warm sunlight and a clean sheet of glass will solve this for our town!\"",
                 "Building the Solar Box" to
-                    "For five evenings, Karim crafted a neat sloped cedar box topped with clear window glass.\n" +
-                    "On Saturday noon, curious neighbors gathered as he poured bitter saltwater inside.",
+                    "For five evenings, Karim worked hard in his small yard.\n" +
+                    "He built a neat sloped wooden box and put clear window glass on top.\n" +
+                    "On Saturday at noon, neighbors gathered around as he poured salty water inside the box.",
                 "Pure Vapor Turns Sweet" to
-                    "\"Watch closely!\" Karim smiled. \"Sunlight warms the saltwater, pure vapor rises to the cool glass, and sweet freshwater runs right into this stone basin!\"\n" +
-                    "Auntie tasted the very first cup and cheered: \"SubhanAllah! It is as sweet as mountain rain!\"",
+                    "\"Watch closely!\" Karim smiled. \"The sun warms the salt water. Pure clean vapor rises to the cool glass.\"\n" +
+                    "\"Then sweet fresh water drips right down into this clean basin!\"\n" +
+                    "Auntie tasted the first cup and cheered, \"SubhanAllah! It is as sweet as rain!\"",
                 "The Wealthy Investor" to
-                    "That evening, a visiting investor knocked eagerly: \"Young man, I will pay you a fortune for the exclusive rights to sell this solar still!\"\n" +
-                    "Karim shook his head politely. \"If I lock this behind exclusive prices, poor coastal families will stay thirsty.\"",
+                    "That evening, a rich investor knocked on Karim's door.\n" +
+                    "\"Young man, I will pay you a fortune for the exclusive right to sell your solar box!\" he offered.\n" +
+                    "Karim shook his head politely. \"If I sell exclusive rights, poor families on this coast will stay thirsty.\"",
                 "Open Blueprints for All" to
-                    "Next morning, Karim painted his exact blueprint clearly onto the town square board.\n" +
-                    "\"Assalamu Alaikum, carpenters! Copy every measurement freely and build one for every roof!\" Within a month, sweet water sparkled across the whole coast."
+                    "The next morning, Karim painted his exact blueprint on the big town square board.\n" +
+                    "\"Assalamu Alaikum, carpenters!\" he called cheerfully. \"Copy every step for free and build one for every roof!\"\n" +
+                    "Within one month, clean sweet water shone in homes all along the coast."
             ),
-            moral = "Beneficial knowledge shared freely becomes a lasting charity (Sadaqah Jariyah) for generations.",
+            moral = "Sharing helpful knowledge for free becomes a lasting charity for everyone.",
             vocab = listOf(
                 VocabSpec("seep", "/siːp/", "verb", "To flow or leak slowly through small openings.", "Salty seawater seeped into the shallow wells."),
                 VocabSpec("vapor", "/ˈveɪ.pər/", "noun", "Fine mist or steam rising from warmed water.", "Clean water vapor condensed on the cool glass."),
@@ -521,28 +599,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Unsent Apology",
             setting = "Old Bookbindery",
             virtue = "Mending Ties",
-            teaser = "Inside a battered dictionary brought in for repair, Bookbinder Maryam finds a twenty-year-old letter never mailed.",
+            teaser = "Maryam repairs an old dictionary and finds a twenty-year-old apology letter hidden inside.",
             chapters = listOf(
                 "A Battered Dictionary" to
-                    "In her cozy bookbindery, Maryam greeted retired teacher Mr. Nabil as he set a battered leather dictionary on the counter.\n" +
-                    "\"Assalamu Alaikum, Maryam! Can you save my old friend? Its spine is coming apart,\" he smiled.",
+                    "Maryam loved fixing old books in her cozy bookshop.\n" +
+                    "One day, retired teacher Mr. Nabil brought in a battered leather dictionary.\n" +
+                    "\"Assalamu Alaikum, Maryam! Can you fix my old book? Its cover is falling off,\" he smiled.",
                 "The Hidden Page" to
-                    "\"Wa Alaikum Assalam, Uncle Nabil! I will stitch it with fresh linen thread,\" Maryam promised.\n" +
-                    "As she lifted the loose back cover, a yellowed, unsealed letter slipped right onto her workmat!",
+                    "\"Wa Alaikum Assalam, Uncle Nabil! I will sew it with strong new thread,\" Maryam promised.\n" +
+                    "She gently lifted the loose back cover of the dictionary.\n" +
+                    "Suddenly, an old yellow letter slipped right out onto her wooden table!",
                 "Respecting Privacy" to
-                    "Maryam folded the page carefully without reading on, only glimpsing the top line: 'Dear Cousin Tariq—Please forgive my harsh temper.'\n" +
-                    "When Mr. Nabil returned on Friday, she handed it back gently.",
+                    "Maryam folded the paper carefully without reading the whole page.\n" +
+                    "She only saw the top line: \"Dear Cousin Tariq, please forgive my bad temper.\"\n" +
+                    "When Mr. Nabil returned on Friday, Maryam handed the letter back to him kindly.",
                 "Twenty Silent Years" to
-                    "Mr. Nabil's shoulders sank. \"SubhanAllah... I wrote that twenty years ago after losing my temper, yet stubborn pride stopped me from mailing it.\"\n" +
-                    "\"Uncle Nabil,\" Maryam asked softly, \"is it truly too late to mend a family bond today?\"",
+                    "Mr. Nabil looked down sadly. \"SubhanAllah. I wrote this twenty years ago after I lost my temper.\"\n" +
+                    "\"My stubborn pride stopped me from sending it.\"\n" +
+                    "\"Uncle Nabil,\" Maryam asked gently, \"is it really too late to mend a family bond today?\"",
                 "The Afternoon Train" to
-                    "A spark of hope lit Mr. Nabil's eyes. \"You are right, Maryam! The best hour to heal a bond is the moment Allah reminds you!\"\n" +
-                    "\"I will not just mail it—I am taking the afternoon train to ask his forgiveness in person!\"",
+                    "A bright smile slowly came to Mr. Nabil's face.\n" +
+                    "\"You are right, Maryam! The best time to fix a broken bond is today!\"\n" +
+                    "\"I will not just mail this letter. I will take the afternoon train and ask him to forgive me in person!\"",
                 "Two Cousins Arm in Arm" to
-                    "Two weeks later, the shop bell rang—and BOTH smiling cousins walked in arm in arm!\n" +
-                    "\"Assalamu Alaikum, Maryam! Meet Cousin Tariq—we brought a brand-new family photo album for you to bind!\""
+                    "Two weeks later, the shop bell rang. Two smiling older men walked in side by side!\n" +
+                    "\"Assalamu Alaikum, Maryam! Meet my Cousin Tariq!\" Mr. Nabil cheered.\n" +
+                    "\"We brought a brand-new family photo album for you to bind!\""
             ),
-            moral = "Swallowing pride to ask forgiveness is never too late; one humble step can heal twenty silent years.",
+            moral = "It is never too late to say sorry. One humble step can heal twenty silent years.",
             vocab = listOf(
                 VocabSpec("battered", "/ˈbæt.ərd/", "adjective", "Worn and damaged from long use.", "Maryam carefully repaired the battered leather book."),
                 VocabSpec("temper", "/ˈtem.pər/", "noun", "Quick anger that can cause regretful words.", "A hasty temper had broken a dear family tie."),
@@ -560,28 +644,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Cleanest Kitchen in Town",
             setting = "Harbor Restaurant",
             virtue = "Personal Hygiene & Care",
-            teaser = "Why did a famous food critic walk straight past the grand chandelier dining room into a tiny side-street kitchen?",
+            teaser = "Why did the city's top food critic pick a tiny harbor café over the grand luxury hotel?",
             chapters = listOf(
                 "Dawn at the Harbor Café" to
-                    "Every morning at dawn in his tiny six-table harbor café, Chef Adel began to scrub every wooden cutting board with lemon and sea salt.\n" +
-                    "Even the hidden back shelves gleamed before a single guest arrived.",
+                    "Every morning at dawn, Chef Adel opened his tiny six-table harbor café.\n" +
+                    "First, he used fresh lemon and sea salt to scrub every wooden cutting board clean.\n" +
+                    "Even the hidden back shelves shone bright before one guest walked in.",
                 "Why Clean What Nobody Sees?" to
-                    "\"Chef Adel, why polish every spice jar twice when diners never see the back counter?\" asked young helper Sam.\n" +
-                    "\"Because personal hygiene is an act of sincere trust, Sam,\" Adel smiled. \"We feed neighbors as cleanly as our own mothers!\"",
+                    "\"Chef Adel, why do you wipe every spice jar twice?\" asked his young helper Sam. \"Guests never see the back wall!\"\n" +
+                    "\"Because good hygiene is a sincere trust, Sam,\" Adel smiled warmly.\n" +
+                    "\"We cook for our neighbors as cleanly as we cook for our own mothers!\"",
                 "A Quiet Rainy Visitor" to
-                    "On a rainy Thursday, an elderly gentleman in a plain raincoat stepped inside.\n" +
-                    "\"Assalamu Alaikum! One bowl of hot lentil soup, please—and where may I wash my hands?\"",
+                    "On a rainy Thursday, an older man in a plain raincoat walked into the café.\n" +
+                    "\"Assalamu Alaikum!\" he said politely. \"One bowl of hot lentil soup, please.\"\n" +
+                    "\"Also, where may I wash my hands before eating?\"",
                 "Past the Open Kitchen" to
-                    "\"Wa Alaikum Assalam, welcome! Right this way, Uncle,\" Adel invited proudly.\n" +
-                    "Walking past the sparkling kitchen to the crisp folded hand towels, the visitor paused: \"MashaAllah! I rarely see a kitchen shine like this.\"",
+                    "\"Wa Alaikum Assalam, welcome! Right this way, Uncle,\" Adel said proudly.\n" +
+                    "The visitor walked past the shining open kitchen to the clean hand towels.\n" +
+                    "He stopped and smiled. \"MashaAllah! I rarely see a kitchen shine as clean as this one.\"",
                 "Sunday Morning Headlines" to
-                    "On Sunday morning, Sam burst through the café door waving the city newspaper!\n" +
-                    "\"Chef Adel! Look at the annual Dining Guide—we won FIRST PLACE over every grand chandelier hotel in town!\"",
+                    "On Sunday morning, Sam ran through the café door waving the city paper!\n" +
+                    "\"Chef Adel! Look at the yearly Dining Guide right here!\"\n" +
+                    "\"We won First Place over every big luxury hotel in the whole city!\"",
                 "The Top Critic's Praise" to
-                    "Adel stared in amazement at the photo of the gentleman in the raincoat—the city's top dining critic!\n" +
-                    "Sam read aloud with a huge grin: \"'An unforgettable meal starts with spotless hygiene and sincere care—and nobody beats Chef Adel's tiny harbor kitchen!'\""
+                    "Adel looked at the photo in total surprise. The quiet man in the raincoat was the city's top food critic!\n" +
+                    "Sam read the review aloud with a huge smile.\n" +
+                    "\"A great meal starts with clean hygiene and sincere care. Nobody beats Chef Adel's tiny harbor kitchen!\""
             ),
-            moral = "Purity and cleanliness in food and personal habits reflect inner faith and earn genuine respect.",
+            moral = "Clean habits and sincere care earn deep respect, even when you think nobody is looking.",
             vocab = listOf(
                 VocabSpec("scrub", "/skrʌb/", "verb", "To rub hard with soap and water to clean thoroughly.", "Adel scrubbed every wooden board spotless each morning."),
                 VocabSpec("critic", "/ˈkrɪt.ɪk/", "noun", "An expert who reviews food, books, or craft fairly.", "The dining critic praised the café's purity and flavor."),
@@ -599,28 +689,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Stranded Caravan",
             setting = "High Mountain Pass",
             virtue = "Selfless Sharing",
-            teaser = "Caught in an early snowstorm, two rival merchants must decide whether to guard their last supplies or share.",
+            teaser = "A winter blizzard traps two rival cloth sellers in the same small mountain shelter.",
             chapters = listOf(
                 "Two Stubborn Rivals" to
-                    "Textile traders Nizar and Basel had been stiff business rivals for years.\n" +
-                    "One November afternoon, a sudden blizzard forced both of their carts into the very same stone mountain shelter!",
+                    "Cloth sellers Nizar and Basel had been angry rivals in the market for years.\n" +
+                    "One cold November day, a sudden blizzard hit the high mountain road.\n" +
+                    "The fierce snow forced both of their carts into the exact same small stone shelter!",
                 "Opposite Corners" to
-                    "\"Hmph—of all shelters on the ridge!\" Basel muttered, clutching his stack of thick wool blankets in the left corner.\n" +
-                    "Nizar said nothing, setting his dry cedar firewood and sweet dates on the right side.",
+                    "\"Of all the shelters on this mountain!\" Basel grumbled softly.\n" +
+                    "He carried his thick wool blankets to the left corner and sat down alone.\n" +
+                    "Nizar stayed silent and put his dry firewood and sweet dates in the right corner.",
                 "Freezing in Silence" to
-                    "As icy darkness deepened, Basel shivered fiercely without a fire.\n" +
-                    "Across the stone floor, Nizar's fingers grew completely numb without a blanket.",
+                    "Night fell fast, and the icy wind howled outside the stone door.\n" +
+                    "Without a warm fire, Basel shook hard from the freezing cold.\n" +
+                    "Across the floor, Nizar's fingers grew totally numb without a wool blanket.",
                 "Breaking the Cold Pride" to
-                    "Finally, Nizar walked across carrying half his dry firewood. \"Assalamu Alaikum, Basel—pride will freeze us both tonight. Let us light one warm fire and share these dates.\"\n" +
-                    "Basel rose quickly with two thick blankets: \"Wa Alaikum Assalam, Nizar! You are wiser than I am—wrap this wool around your shoulders!\"",
+                    "At last, Nizar stood up carrying half of his dry wood. \"Assalamu Alaikum, Basel! Pride will freeze us both tonight.\"\n" +
+                    "\"Let us light one warm fire and share these dates together.\"\n" +
+                    "Basel stood up fast with two warm blankets. \"Wa Alaikum Assalam, Nizar! You are wiser than I am. Wrap this wool around you!\"",
                 "Clearing Old Misunderstandings" to
-                    "Sipping warm mint tea by the crackling fire, the rival traders finally talked openly.\n" +
-                    "\"Wait—you never lowered wool prices to drive me out?\" Basel gasped. \"SubhanAllah, never—I simply bought bulk wool so families could afford winter coats!\" Nizar laughed.",
+                    "Soon they drank warm tea beside the bright fire and talked openly for the first time.\n" +
+                    "\"Wait! You never lowered your wool prices just to hurt my shop?\" Basel asked in surprise.\n" +
+                    "\"SubhanAllah, never!\" Nizar laughed. \"I bought extra wool so poor families could afford winter coats!\"",
                 "Partners at Sunrise" to
-                    "When golden dawn melted the blizzard, they rode down the pass side by side.\n" +
-                    "No longer rivals, both men had learned that warm cooperation beats cold pride every single time!"
+                    "In the morning, the bright sun shone over the white snow.\n" +
+                    "Nizar and Basel rode down the mountain road side by side as good friends.\n" +
+                    "Both men learned that warm cooperation beats cold pride every single time!"
             ),
-            moral = "Selfish rivalry leaves everyone poorer; cooperation and goodwill warm even the coldest storm.",
+            moral = "Cold pride hurts everyone, while warm sharing and cooperation can turn rivals into friends.",
             vocab = listOf(
                 VocabSpec("blizzard", "/ˈblɪz.ərd/", "noun", "A severe snowstorm with fierce winds.", "An early blizzard trapped both carts on the mountain pass."),
                 VocabSpec("rival", "/ˈraɪ.vəl/", "noun", "A person competing against you for the same goal.", "The storm turned two stubborn rivals into warm friends."),
@@ -638,28 +734,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Three Questions of the Baker",
             setting = "Morning Street Corner",
             virtue = "Controlling the Tongue",
-            teaser = "Before repeating a juicy story about a neighbor, young Faisal hears three simple filters that stop him cold.",
+            teaser = "Before Faisal repeats gossip about a neighbor, Uncle Jamil teaches him three wise tests.",
             chapters = listOf(
                 "Eager to Share News" to
-                    "Faisal burst into Uncle Jamil's warm pastry shop eager to repeat gossip he had just overheard.\n" +
-                    "\"Assalamu Alaikum, Uncle Jamil! Wait until you hear what people are saying about Mr. Sami the tailor!\"",
+                    "Faisal hurried into Uncle Jamil's warm pastry shop. He could not wait to share some gossip.\n" +
+                    "\"Assalamu Alaikum, Uncle Jamil!\" Faisal called out.\n" +
+                    "\"Wait until you hear what people are saying about Mr. Sami the tailor!\"",
                 "The Brass Flour Sieve" to
-                    "\"Wa Alaikum Assalam, Faisal! Pause one second before you speak,\" Uncle Jamil smiled calmly, holding up his fine brass flour sieve.\n" +
-                    "\"Let us sift your story through three wise sieves first.\"",
+                    "\"Wa Alaikum Assalam, Faisal! Wait one second before you talk,\" Uncle Jamil smiled calmly.\n" +
+                    "He held up his clean brass flour sieve from the baking table.\n" +
+                    "\"Let us test your story through three wise sieves first.\"",
                 "Sieve One: Truth" to
-                    "\"First sieve, my son: are you one hundred percent certain this story is true?\" Uncle Jamil asked gently.\n" +
-                    "Faisal scratched his head. \"Well... no, Uncle, I only overheard someone talking at the barber's.\"",
+                    "\"Here is the first sieve, my son,\" Uncle Jamil said gently. \"Are you completely certain that this story is true?\"\n" +
+                    "Faisal stopped and scratched his head.\n" +
+                    "\"Well, no, Uncle. I only heard someone talking about it at the barber shop.\"",
                 "Sieve Two: Kindness" to
-                    "\"Second sieve: is what you want to say kind and good about Mr. Sami?\"\n" +
-                    "\"Um... actually, no,\" Faisal admitted softly.",
+                    "Uncle Jamil nodded calmly and asked his next question.\n" +
+                    "\"Here is the second sieve. Is what you want to say kind and good about Mr. Sami?\"\n" +
+                    "Faisal looked down and answered softly, \"Um, actually, no.\"",
                 "Sieve Three: Benefit" to
-                    "\"Third sieve: is telling me truly necessary to help anyone?\"\n" +
-                    "Faisal sighed with a sheepish smile: \"No, Uncle—it failed all three sieves!\" \"Then let it rest in golden silence,\" Uncle Jamil advised.",
+                    "\"Now the third sieve,\" Uncle Jamil smiled. \"Is telling me this story truly necessary to help anyone?\"\n" +
+                    "Faisal sighed with a shy grin. \"No, Uncle! It failed all three tests!\"\n" +
+                    "\"Then let us keep it in golden silence,\" Uncle Jamil advised.",
                 "Saved by Silence" to
-                    "Next afternoon, Faisal ran back wide-eyed: \"Uncle Jamil! That whole story about Mr. Sami was completely false—he only closed his shop to care for his sick brother!\"\n" +
-                    "\"Alhamdulillah you guarded your tongue,\" Uncle Jamil beamed. \"Wise silence protects both our neighbor's honor and our own peace.\""
+                    "The next afternoon, Faisal ran back into the shop with wide eyes. \"Uncle Jamil! That whole story about Mr. Sami was false!\"\n" +
+                    "\"He only closed his shop to take care of his sick brother!\"\n" +
+                    "\"Alhamdulillah you stopped talking,\" Uncle Jamil smiled. \"Wise silence keeps both our neighbor and our own heart safe.\""
             ),
-            moral = "Guard your tongue with three gates: Is it true? Is it kind? Is it beneficial? If not, silence is gold.",
+            moral = "Before you speak about others, ask: Is it true? Is it kind? Is it necessary?",
             vocab = listOf(
                 VocabSpec("sieve", "/sɪv/", "noun", "A fine mesh tool used to filter flour or separate good from bad.", "Pass every rumor through three wise sieves first."),
                 VocabSpec("certain", "/ˈsɜːr.tən/", "adjective", "Completely sure without any doubt.", "Never repeat news unless you are certain it is true."),
@@ -677,28 +779,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Orchid in the Courtyard",
             setting = "Hospital Garden",
             virtue = "Visiting the Sick",
-            teaser = "Why did a silent patient who hadn't smiled in three weeks suddenly sit up laughing?",
+            teaser = "Why did a lonely hospital patient who had not smiled in three weeks suddenly sit up laughing?",
             chapters = listOf(
                 "Quiet Room Twelve" to
-                    "After breaking his hip, retired sailor Uncle Idris sat quietly in Hospital Room Twelve staring at the gray curtain.\n" +
-                    "His family lived far across the sea, and nobody had visited him in three long weeks.",
+                    "Retired sailor Uncle Idris broke his hip and had to stay in Hospital Room Twelve.\n" +
+                    "Every day, he stared sadly at the gray curtain by his bed.\n" +
+                    "His family lived far across the sea, and nobody had visited him for three long weeks.",
                 "A Fresh Mint Plant" to
-                    "A gentle knock sounded at the door. \"Assalamu Alaikum, Uncle Idris! I am Hamza, a hospital volunteer.\"\n" +
-                    "\"May I set this fresh mint plant by your sunny window?\" \"Wa Alaikum Assalam, son... nobody ever stops by Room Twelve,\" Idris whispered.",
+                    "One afternoon, a gentle knock sounded at the door. \"Assalamu Alaikum, Uncle Idris! I am Hamza, a hospital volunteer.\"\n" +
+                    "\"May I put this fresh mint plant on your sunny window?\"\n" +
+                    "\"Wa Alaikum Assalam, son,\" Idris whispered. \"Nobody ever visits Room Twelve.\"",
                 "Unhurried Time" to
-                    "Every Tuesday and Friday after class, Hamza returned with warm tea and genuine, unhurried attention.\n" +
-                    "He pulled up a chair without once glancing at his watch.",
+                    "Every Tuesday and Friday after class, Hamza came back to Room Twelve.\n" +
+                    "He brought two warm cups of tea and sat down beside the bed.\n" +
+                    "He listened with real care and never checked his watch even once.",
                 "Stories of the Sea" to
-                    "\"Uncle Idris, tell me about your longest sea voyage!\" Hamza asked eagerly.\n" +
-                    "Uncle Idris's eyes sparkled for the first time in a month! \"Haha! Wait until you hear how our compass led us past the starlit coral reef!\"",
+                    "\"Uncle Idris, please tell me about your longest sea voyage!\" Hamza asked with bright eyes.\n" +
+                    "For the first time in a month, Uncle Idris smiled wide and laughed!\n" +
+                    "\"Wait until you hear how our compass guided us past the coral reef under the stars!\"",
                 "Doctors Marvel" to
-                    "Warm laughter drifted out of Room Twelve week after week.\n" +
-                    "Soon Uncle Idris grew stronger every day, and even the doctors began to marvel at his rapid recovery!",
+                    "Week after week, happy laughter came out of Room Twelve.\n" +
+                    "Uncle Idris began to eat well, walk down the hall, and grow stronger each day.\n" +
+                    "Even the hospital doctors began to marvel at his fast recovery!",
                 "The Brass Ship Compass" to
-                    "On his discharge morning, Uncle Idris pressed his treasured brass ship compass into Hamza's hand.\n" +
-                    "\"Please keep it, my son,\" he smiled with happy tears. \"Medicine healed my bone, Hamza, but your visits healed my lonely spirit!\""
+                    "On the morning he went home, Uncle Idris placed his brass ship compass in Hamza's hand.\n" +
+                    "\"Please keep this, my son,\" he smiled with happy tears.\n" +
+                    "\"Medicine healed my broken bone, Hamza, but your kind visits healed my lonely heart!\""
             ),
-            moral = "Visiting the lonely and sick with genuine attention carries a healing power beyond medicine.",
+            moral = "Visiting lonely and sick people with warm, unhurried time helps heal the heart.",
             vocab = listOf(
                 VocabSpec("volunteer", "/ˌvɒl.ənˈtɪər/", "noun", "Someone who gives time freely to help others.", "Hamza served cheerfully as a hospital volunteer."),
                 VocabSpec("voyage", "/ˈvɔɪ.ɪdʒ/", "noun", "A long journey across the sea.", "Uncle Idris shared joyful stories of his sea voyages."),
@@ -716,28 +824,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Rainwater Cistern",
             setting = "Hilltop School",
             virtue = "Avoiding Waste",
-            teaser = "When a summer drought hits the valley, only one small school garden remains lush and green—how?",
+            teaser = "When a dry summer hits the valley, only one hilltop school garden stays bright green. How?",
             chapters = listOf(
                 "Watching the Drain" to
-                    "Outside her hilltop school, Yasmin watched clear rinse water rushing down the stone drain after afternoon handwashing.\n" +
-                    "\"Teacher Amina, look how much clean water we lose every single day!\"",
+                    "Outside her hilltop school, Yasmin watched students wash their hands after recess.\n" +
+                    "Clean rinse water ran straight down the stone drain and disappeared.\n" +
+                    "\"Teacher Amina, look how much clean water we waste every single day!\" Yasmin said.",
                 "Wise Stewardship" to
-                    "\"Our noble teaching says never to waste water—even beside a flowing river,\" Yasmin said thoughtfully.\n" +
-                    "\"What a wise observation, Yasmin!\" her teacher smiled. \"How can we practice good stewardship right here?\"",
+                    "\"Our wise teaching tells us never to waste water, even next to a big river,\" Yasmin said.\n" +
+                    "Teacher Amina smiled proudly at her student.\n" +
+                    "\"That is true stewardship, Yasmin! How can our class save that water right here?\"",
                 "The Bamboo Trough" to
-                    "\"Let us connect a clean bamboo trough from the outdoor sink through a gravel filter straight into a shaded water barrel!\" Yasmin proposed.\n" +
-                    "\"Count me in!\" cheered her classmate Tariq. \"That water can feed our entire vegetable garden!\"",
+                    "\"Let us build a clean bamboo trough from the outdoor sink,\" Yasmin suggested.\n" +
+                    "\"It can send the water through a gravel filter into a shaded water barrel!\"\n" +
+                    "\"Count me in!\" her classmate Tariq cheered. \"That water can feed our whole school garden!\"",
                 "One Sunny Afternoon" to
-                    "With Teacher Amina's help, the class built the tidy trough and gravel filter in a single sunny afternoon.\n" +
-                    "Day after day through April and May, the shaded barrel filled quietly drop by drop.",
+                    "Teacher Amina helped the students cut smooth bamboo and wash clean gravel.\n" +
+                    "In one sunny afternoon, the class finished the tidy trough and filter.\n" +
+                    "All through April and May, the shaded barrel filled slowly drop by drop.",
                 "The August Drought" to
-                    "By August, a fierce summer drought caused gardens across the valley to dry up and wither.\n" +
-                    "Yet ONE emerald-green courtyard on the hilltop stayed bursting with crisp tomatoes and fresh mint!",
+                    "In August, a hot summer drought dried up the whole valley. Plants in careless gardens began to wither.\n" +
+                    "Yet one green schoolyard on the hilltop stayed fresh and bright!\n" +
+                    "Crisp red tomatoes and green mint grew tall in every row.",
                 "The Mayor's Visit" to
-                    "The town mayor visited in amazement: \"How are you feeding elderly neighbors during a drought?\"\n" +
-                    "\"Every drop we saved in April kept our garden alive in August!\" Yasmin beamed. \"MashaAllah—every school in our district is building your trough next month!\""
+                    "The town mayor visited the hilltop school in surprise. \"How are you giving fresh vegetables to older neighbors during a drought?\"\n" +
+                    "\"Every drop we saved in April kept our garden alive in August!\" Yasmin beamed.\n" +
+                    "\"MashaAllah!\" the mayor cheered. \"Every school in town will build your trough next month!\""
             ),
-            moral = "Stewardship and avoiding waste turn tiny daily savings into a lifeline during times of scarcity.",
+            moral = "Good stewardship saves small drops today so they can help everyone in dry times.",
             vocab = listOf(
                 VocabSpec("drought", "/draʊt/", "noun", "A long dry period with very little rain.", "The summer drought dried up careless gardens."),
                 VocabSpec("trough", "/trɒf/", "noun", "A long narrow channel used to guide water.", "A clean trough guided saved water into the barrel."),
@@ -755,28 +869,34 @@ internal object BookCatalogLevels3To4 {
             title = "The Unlabeled Parcel",
             setting = "Mountain Post Station",
             virtue = "Perseverance & Duty",
-            teaser = "Rain washes away half an address on an urgent wooden parcel—can Postman Omar solve the puzzle before winter snow?",
+            teaser = "Rain washes away half the address on a wooden box. Can Postman Omar find the owner before frost?",
             chapters = listOf(
                 "Smudged Ink" to
-                    "One rainy Friday at the mountain post station, Postman Omar lifted a damp wooden parcel whose ink label was badly smudged.\n" +
-                    "Only three faint clues remained readable: 'Mrs. Halima... White Cedar... Warmth.'",
+                    "One rainy Friday at the mountain post office, Postman Omar picked up a wet wooden box.\n" +
+                    "Rain had smudged almost all the ink on the paper label.\n" +
+                    "Omar could only read three faint clues: \"Mrs. Halima. White Cedar. Warmth.\"",
                 "Refusing to Give Up" to
-                    "\"Just stamp it 'Undeliverable' and stack it in the back, Omar,\" his young assistant shrugged.\n" +
-                    "\"No, my friend,\" Omar answered gently. \"Someone wrapped this with love right before winter—let us not give up so easily!\"",
+                    "\"Just stamp it 'Lost' and put it on the back shelf, Omar,\" his young helper said.\n" +
+                    "\"No, my friend,\" Omar answered gently.\n" +
+                    "\"Someone sent this gift with love right before winter. I will not give up so fast!\"",
                 "Hiking the Ridge" to
-                    "All afternoon, Omar hiked along the misty White Cedar ridge asking shopkeepers and shepherds.\n" +
-                    "\"Assalamu Alaikum! Do you know a Mrs. Halima living near the White Cedar trees?\" he asked warmly.",
+                    "All afternoon, Omar walked along the high White Cedar ridge in the cool mist.\n" +
+                    "He stopped to ask shopkeepers, bakers, and shepherds along the path.\n" +
+                    "\"Assalamu Alaikum! Do you know a Mrs. Halima near the White Cedar trees?\" he asked warmly.",
                 "The Weaver's Clue" to
-                    "An elderly weaver outside his cottage smiled brightly: \"Wa Alaikum Assalam, Omar! Yes!\"\n" +
-                    "\"Blind Grandmother Halima lives in the stone cottage beside the cedar spring—her daughter is studying overseas!\" \"Alhamdulillah!\" Omar cheered.",
+                    "An older weaver outside his cottage smiled wide. \"Wa Alaikum Assalam, Omar! Yes, I do!\"\n" +
+                    "\"Blind Grandmother Halima lives in the stone house by the cedar spring.\"\n" +
+                    "\"Her daughter is studying far away overseas!\" \"Alhamdulillah!\" Omar cheered happily.",
                 "Arriving at Twilight" to
-                    "At quiet twilight, just as the first winter frost began to sparkle on the grass, Omar knocked gently at the stone door.\n" +
+                    "At quiet twilight, the first winter frost began to shine on the green grass.\n" +
+                    "Omar climbed the stone path and knocked softly on the wooden door.\n" +
                     "\"Assalamu Alaikum, Grandmother Halima! I brought a special parcel from your daughter!\"",
                 "A Knitted Miracle" to
-                    "\"Wa Alaikum Assalam! Oh, my daughter remembered the first frost!\" she wept with joy, unwrapping a soft wool shawl and pressing play on a loving voice message.\n" +
-                    "\"May Allah bless every step you walked today, Omar!\" she prayed as he walked home glowing with peace."
+                    "\"Wa Alaikum Assalam! Oh, my daughter remembered the first frost!\" she cried with happy tears.\n" +
+                    "Inside the box lay a soft warm wool shawl and a loving voice message from her daughter.\n" +
+                    "\"May Allah bless every step you walked today, Omar!\" she prayed as he walked home smiling."
             ),
-            moral = "Caring deeply about your daily duty turns an ordinary job into an extraordinary source of joy.",
+            moral = "Doing your daily job with real care can bring great joy to someone who needs it.",
             vocab = listOf(
                 VocabSpec("smudged", "/smʌdʒd/", "adjective", "Blurred or smeared so it is hard to read.", "Rain had smudged half of the ink address."),
                 VocabSpec("ridge", "/rɪdʒ/", "noun", "A long high edge along the top of hills.", "Omar hiked along the White Cedar ridge asking for clues."),

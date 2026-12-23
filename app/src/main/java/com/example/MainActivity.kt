@@ -13,30 +13,43 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.annotation.DrawableRes
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -65,6 +78,7 @@ import com.example.data.WellspokenDatabase
 import com.example.model.SpeechAccent
 import com.example.model.TextSizeMode
 import com.example.model.ThemeMode
+import com.example.ui.DisplayRefreshRateHelper
 import com.example.ui.LearningViewModel
 import com.example.ui.screens.BookReaderScreen
 import com.example.ui.screens.LearnScreen
@@ -72,24 +86,27 @@ import com.example.ui.screens.LevelsMapScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.StudySessionScreen
 import com.example.ui.screens.WordbookScreen
+import com.example.ui.theme.LocalWellspokenColors
 import com.example.ui.theme.VividBlueBackdrop
 import com.example.ui.theme.WellspokenTheme
 
 private enum class MainTab(
     val labelRes: Int,
-    @DrawableRes val iconRes: Int,
+    @DrawableRes val outlinedIconRes: Int,
+    @DrawableRes val filledIconRes: Int,
     val testTagName: String
 ) {
-    LIBRARY(R.string.nav_library, R.drawable.ic_nav_library, "nav_library"),
-    LEVELS(R.string.nav_levels, R.drawable.ic_nav_levels, "nav_levels"),
-    WORDBOOK(R.string.nav_wordbook, R.drawable.ic_nav_wordbook, "nav_wordbook"),
-    DASHBOARD(R.string.nav_dashboard, R.drawable.ic_nav_dashboard, "nav_dashboard")
+    LIBRARY(R.string.nav_library, R.drawable.ic_nav_library, R.drawable.ic_nav_library_filled, "nav_library"),
+    LEVELS(R.string.nav_levels, R.drawable.ic_nav_levels, R.drawable.ic_nav_levels_filled, "nav_levels"),
+    WORDBOOK(R.string.nav_wordbook, R.drawable.ic_nav_wordbook, R.drawable.ic_nav_wordbook_filled, "nav_wordbook"),
+    DASHBOARD(R.string.nav_dashboard, R.drawable.ic_nav_dashboard, R.drawable.ic_nav_dashboard_filled, "nav_dashboard")
 }
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        DisplayRefreshRateHelper.applyHighRefreshRate(this)
         setContent {
             val context = LocalContext.current
             val prefsRepository = remember(context) { PreferencesRepository(context) }
@@ -108,7 +125,11 @@ class MainActivity : ComponentActivity() {
             DisposableEffect(useDarkTheme) {
                 val transparent = Color.Transparent.toArgb()
                 enableEdgeToEdge(
-                    statusBarStyle = SystemBarStyle.dark(transparent),
+                    statusBarStyle = if (useDarkTheme) {
+                        SystemBarStyle.dark(transparent)
+                    } else {
+                        SystemBarStyle.light(transparent, transparent)
+                    },
                     navigationBarStyle = if (useDarkTheme) {
                         SystemBarStyle.dark(transparent)
                     } else {
@@ -126,17 +147,22 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    override fun onResume() {
+        super.onResume()
+        DisplayRefreshRateHelper.applyHighRefreshRate(this)
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            DisplayRefreshRateHelper.applyHighRefreshRate(this)
+        }
+    }
 }
 
 @Composable
 private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
-    val context = LocalContext.current
-    val speechController = remember { SpeechController(context) }
-
-    DisposableEffect(speechController) {
-        onDispose { speechController.shutdown() }
-    }
-
     val viewModel: LearningViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -147,7 +173,7 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                 LearningViewModel(
                     repository = LearningRepository(dao),
                     preferencesRepository = prefsRepository,
-                    speechController = speechController
+                    speechController = SpeechController(app)
                 )
             }
         }
@@ -160,8 +186,12 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
     val themeMode by viewModel.themeMode.collectAsStateWithLifecycle()
     val speechAccent by viewModel.speechAccent.collectAsStateWithLifecycle()
     val textSizeMode by viewModel.textSizeMode.collectAsStateWithLifecycle()
+    val lastOpenedBookId by viewModel.lastOpenedBookId.collectAsStateWithLifecycle()
+    val bookReadingSlides by viewModel.bookReadingSlides.collectAsStateWithLifecycle()
+    val slowSpeechMode by viewModel.slowSpeechMode.collectAsStateWithLifecycle()
     val isSpeaking by viewModel.speechController.isSpeaking.collectAsStateWithLifecycle()
     val activeUtteranceKey by viewModel.speechController.activeUtteranceKey.collectAsStateWithLifecycle()
+    val activeSequenceKey by viewModel.speechController.activeSequenceKey.collectAsStateWithLifecycle()
 
     val snackbarHostState = remember { SnackbarHostState() }
     var activeTab by rememberSaveable { mutableStateOf(MainTab.LIBRARY) }
@@ -187,37 +217,90 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                     snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
                     bottomBar = {
                         if (!useRail) {
-                            NavigationBar(
-                                containerColor = MaterialTheme.colorScheme.surface,
-                                tonalElevation = 3.dp
+                            val extended = LocalWellspokenColors.current
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .navigationBarsPadding()
+                                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                MainTab.entries.forEach { tab ->
-                                    val selected = activeTab == tab
-                                    NavigationBarItem(
-                                        selected = selected,
-                                        onClick = { activeTab = tab },
-                                        icon = {
-                                            Icon(
-                                                painter = painterResource(tab.iconRes),
-                                                contentDescription = stringResource(tab.labelRes),
-                                                modifier = Modifier.size(24.dp)
+                                Surface(
+                                    shape = RoundedCornerShape(28.dp),
+                                    color = MaterialTheme.colorScheme.surface.copy(
+                                        alpha = if (extended.isDark) 0.96f else 0.98f
+                                    ),
+                                    border = BorderStroke(
+                                        width = 0.9.dp,
+                                        color = extended.borderSubtle.copy(alpha = 0.9f)
+                                    ),
+                                    shadowElevation = if (extended.isDark) 10.dp else 12.dp,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .widthIn(max = 460.dp)
+                                ) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(horizontal = 8.dp, vertical = 6.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        MainTab.entries.forEach { tab ->
+                                            val selected = activeTab == tab
+                                            val pillBg by animateColorAsState(
+                                                targetValue = if (selected) {
+                                                    MaterialTheme.colorScheme.primaryContainer
+                                                } else {
+                                                    Color.Transparent
+                                                },
+                                                animationSpec = tween(180),
+                                                label = "nav_pill_bg_${tab.name}"
                                             )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = stringResource(tab.labelRes),
-                                                style = MaterialTheme.typography.labelMedium
+                                            val itemFg by animateColorAsState(
+                                                targetValue = if (selected) {
+                                                    MaterialTheme.colorScheme.primary
+                                                } else {
+                                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                                },
+                                                animationSpec = tween(180),
+                                                label = "nav_pill_fg_${tab.name}"
                                             )
-                                        },
-                                        colors = NavigationBarItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            indicatorColor = MaterialTheme.colorScheme.primaryContainer,
-                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
-                                        ),
-                                        modifier = Modifier.testTag(tab.testTagName)
-                                    )
+                                            Surface(
+                                                onClick = { activeTab = tab },
+                                                shape = CircleShape,
+                                                color = pillBg,
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .heightIn(min = 52.dp)
+                                                    .testTag(tab.testTagName)
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.Center,
+                                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
+                                                ) {
+                                                    Icon(
+                                                        painter = painterResource(
+                                                            if (selected) tab.filledIconRes else tab.outlinedIconRes
+                                                        ),
+                                                        contentDescription = stringResource(tab.labelRes),
+                                                        tint = itemFg,
+                                                        modifier = Modifier.size(22.dp)
+                                                    )
+                                                    Spacer(modifier = Modifier.height(2.dp))
+                                                    Text(
+                                                        text = stringResource(tab.labelRes),
+                                                        style = MaterialTheme.typography.labelSmall,
+                                                        fontSize = 11.sp,
+                                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                                                        color = itemFg,
+                                                        maxLines = 1
+                                                    )
+                                                }
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -241,12 +324,21 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                                         onClick = { activeTab = tab },
                                         icon = {
                                             Icon(
-                                                painter = painterResource(tab.iconRes),
+                                                painter = painterResource(
+                                                    if (selected) tab.filledIconRes else tab.outlinedIconRes
+                                                ),
                                                 contentDescription = stringResource(tab.labelRes),
                                                 modifier = Modifier.size(24.dp)
                                             )
                                         },
                                         label = { Text(stringResource(tab.labelRes)) },
+                                        colors = NavigationRailItemDefaults.colors(
+                                            selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                            selectedTextColor = MaterialTheme.colorScheme.primary,
+                                            indicatorColor = MaterialTheme.colorScheme.primary,
+                                            unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant
+                                        ),
                                         modifier = Modifier.testTag(tab.testTagName)
                                     )
                                 }
@@ -267,6 +359,8 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                                     MainTab.LIBRARY -> LearnScreen(
                                         data = dashboardData,
                                         selectedBookLevel = selectedBookLevel,
+                                        lastOpenedBookId = lastOpenedBookId,
+                                        bookReadingSlides = bookReadingSlides,
                                         onSelectLevel = viewModel::selectBookLevel,
                                         onOpenBook = viewModel::openBook,
                                         onOpenLevelsTab = { activeTab = MainTab.LEVELS },
@@ -343,6 +437,8 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                     dashboardData = dashboardData,
                     isSpeaking = isSpeaking,
                     activeUtteranceKey = activeUtteranceKey,
+                    activeSequenceKey = activeSequenceKey,
+                    slowSpeechMode = slowSpeechMode,
                     onClose = viewModel::closeBookReader,
                     onNextPhase = viewModel::nextBookPhase,
                     onPreviousPhase = viewModel::previousBookPhase,
@@ -354,7 +450,11 @@ private fun WellspokenAppShell(prefsRepository: PreferencesRepository) {
                     onCompletePdfBook = viewModel::completeBookFromPdf,
                     onOpenNextBook = viewModel::openNextBookAfter,
                     onToggleBookmark = viewModel::toggleBookmark,
-                    onSpeak = viewModel::speak
+                    onSpeak = viewModel::speak,
+                    onSpeakSequence = viewModel::speakSequence,
+                    onToggleSlowSpeech = viewModel::toggleSlowSpeechMode,
+                    onSaveReadingSlide = viewModel::saveBookReadingSlide,
+                    onStopAudio = viewModel::stopAudio
                 )
             }
         }

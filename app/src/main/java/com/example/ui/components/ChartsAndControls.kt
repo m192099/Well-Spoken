@@ -88,16 +88,20 @@ fun DailyGoalRing(
     val secondaryColor = extended.gold
     val masteryColor = extended.mastery
 
-    val infiniteTransition = rememberInfiniteTransition(label = "ring_breathe")
-    val goalPulse by infiniteTransition.animateFloat(
-        initialValue = 1f,
-        targetValue = if (rawProgress >= 1f) 1.05f else 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1200, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "goal_pulse"
-    )
+    val goalPulse = if (rawProgress >= 1f) {
+        val infiniteTransition = rememberInfiniteTransition(label = "ring_breathe")
+        infiniteTransition.animateFloat(
+            initialValue = 1f,
+            targetValue = 1.05f,
+            animationSpec = infiniteRepeatable(
+                animation = tween(1200, easing = FastOutSlowInEasing),
+                repeatMode = RepeatMode.Reverse
+            ),
+            label = "goal_pulse"
+        ).value
+    } else {
+        1f
+    }
 
     Box(
         modifier = modifier
@@ -108,6 +112,15 @@ fun DailyGoalRing(
             },
         contentAlignment = Alignment.Center
     ) {
+        val ringBrush = remember(rawProgress >= 1f, masteryColor, secondaryColor, primaryColor, extended.indigo) {
+            Brush.sweepGradient(
+                colors = if (rawProgress >= 1f) {
+                    listOf(masteryColor, secondaryColor, extended.indigo, masteryColor)
+                } else {
+                    listOf(primaryColor, extended.indigo, secondaryColor, primaryColor)
+                }
+            )
+        }
         Canvas(modifier = Modifier.fillMaxSize()) {
             val strokePx = 8.5.dp.toPx()
             val inset = strokePx / 2f
@@ -122,15 +135,8 @@ fun DailyGoalRing(
                 style = Stroke(width = strokePx, cap = StrokeCap.Round)
             )
             if (animatedProgress > 0.005f) {
-                val gradientBrush = Brush.sweepGradient(
-                    colors = if (rawProgress >= 1f) {
-                        listOf(masteryColor, secondaryColor, masteryColor)
-                    } else {
-                        listOf(primaryColor, secondaryColor, primaryColor)
-                    }
-                )
                 drawArc(
-                    brush = gradientBrush,
+                    brush = ringBrush,
                     startAngle = -90f,
                     sweepAngle = 360f * animatedProgress,
                     useCenter = false,
@@ -165,7 +171,7 @@ fun WeeklyRhythmChart(
     dailyGoal: Int,
     modifier: Modifier = Modifier
 ) {
-    val today = remember { LearningRepository.currentEpochDay() }
+    val today = remember(studyHistory) { LearningRepository.currentEpochDay() }
     val days = remember(today, studyHistory) {
         (6 downTo 0).map { offset ->
             val epochDay = today - offset
@@ -323,15 +329,30 @@ fun LiveSoundWaveBars(
         horizontalArrangement = Arrangement.spacedBy(2.5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        listOf(bar1, bar2, bar3).forEach { fraction ->
-            Box(
-                modifier = Modifier
-                    .width(3.dp)
-                    .height((16 * fraction).dp)
-                    .clip(CircleShape)
-                    .background(color)
-            )
-        }
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(16.dp)
+                .graphicsLayer { scaleY = bar1 }
+                .clip(CircleShape)
+                .background(color)
+        )
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(16.dp)
+                .graphicsLayer { scaleY = bar2 }
+                .clip(CircleShape)
+                .background(color)
+        )
+        Box(
+            modifier = Modifier
+                .width(3.dp)
+                .height(16.dp)
+                .graphicsLayer { scaleY = bar3 }
+                .clip(CircleShape)
+                .background(color)
+        )
     }
 }
 
@@ -413,15 +434,18 @@ fun AudioPillButton(
 @Composable
 fun CelebrationConfettiOverlay(modifier: Modifier = Modifier) {
     val extended = LocalWellspokenColors.current
-    val palette = listOf(
-        extended.gold,
-        extended.coral,
-        extended.mastery,
-        MaterialTheme.colorScheme.primary,
-        extended.plum
-    )
+    val primaryColor = MaterialTheme.colorScheme.primary
+    val palette = remember(extended.gold, extended.coral, extended.mastery, primaryColor, extended.plum) {
+        listOf(
+            extended.gold,
+            extended.coral,
+            extended.mastery,
+            primaryColor,
+            extended.plum
+        )
+    }
     val transition = rememberInfiniteTransition(label = "confetti")
-    val phase by transition.animateFloat(
+    val phaseState = transition.animateFloat(
         initialValue = 0f,
         targetValue = 1f,
         animationSpec = infiniteRepeatable(
@@ -443,6 +467,11 @@ fun CelebrationConfettiOverlay(modifier: Modifier = Modifier) {
     }
 
     Canvas(modifier = modifier.fillMaxSize()) {
+        val phase = phaseState.value
+        val circleRadius = 4.5.dp.toPx()
+        val rectW = 10.dp.toPx()
+        val rectH = 5.dp.toPx()
+        val rectCorner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
         particles.forEach { piece ->
             val progress = (piece.startY + phase * piece.speed) % 1f
             val y = progress * size.height
@@ -455,14 +484,14 @@ fun CelebrationConfettiOverlay(modifier: Modifier = Modifier) {
             val color = palette[piece.colorIdx % palette.size].copy(alpha = alpha)
 
             if (piece.isCircle) {
-                drawCircle(color = color, radius = 4.5.dp.toPx(), center = Offset(x, y))
+                drawCircle(color = color, radius = circleRadius, center = Offset(x, y))
             } else {
                 rotate(degrees = progress * 360f, pivot = Offset(x, y)) {
                     drawRoundRect(
                         color = color,
-                        topLeft = Offset(x - 5.dp.toPx(), y - 2.5.dp.toPx()),
-                        size = Size(10.dp.toPx(), 5.dp.toPx()),
-                        cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+                        topLeft = Offset(x - rectW / 2f, y - rectH / 2f),
+                        size = Size(rectW, rectH),
+                        cornerRadius = rectCorner
                     )
                 }
             }
@@ -489,11 +518,13 @@ fun EditorialPillTag(
     Surface(
         shape = RoundedCornerShape(50),
         color = containerColor,
+        border = BorderStroke(1.dp, contentColor.copy(alpha = 0.22f)),
         modifier = modifier
     ) {
         Text(
             text = text,
             style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.Bold,
             color = contentColor,
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
         )
